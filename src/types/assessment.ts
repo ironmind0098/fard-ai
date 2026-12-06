@@ -1,16 +1,56 @@
 export type YearsInBusiness = "under1" | "1to5" | "5to15" | "above15";
 export type TeamSize = "1to3" | "4to10" | "above10";
+export type MonthlyProfitRange = "under200" | "200to500" | "500to1b" | "above1b";
 export type SalesModel = "in_person" | "online" | "hybrid";
 export type CustomerType = "b2c" | "b2b" | "both";
 export type TargetMarket = "local" | "nationwide";
 
 export type WebsiteStatus = "none" | "old_no_traffic" | "active_pro";
-export type SocialStatus = "active_instagram" | "semi_active" | "none";
-export type AdsExperience = "none" | "instagram_only" | "google_and_seo";
+export type SocialChannel =
+  | "instagram"
+  | "whatsapp_business"
+  | "telegram"
+  | "linkedin_aparat"
+  | "none"
+  | "other";
+export type SocialActivityLevel = "active" | "semi_active";
+export type AdsExperience =
+  | "instagram_only"
+  | "google_and_seo"
+  | "native_ads"
+  | "local_sms"
+  | "none"
+  | "other";
 
-export type DiscoveryChannel = "reputation" | "passersby" | "instagram" | "google";
+export type DiscoveryChannel =
+  | "reputation"
+  | "passersby"
+  | "instagram"
+  | "google"
+  | "other";
 export type WebsiteRequestFreq = "yes_sometimes" | "yes_often" | "no";
-export type PrimaryGoal = "local_customers" | "new_markets" | "brand_trust";
+export type PrimaryGoal =
+  | "local_customers"
+  | "new_markets"
+  | "brand_trust"
+  | "online_sales"
+  | "other";
+
+export type MainChallenge =
+  | "low_leads"
+  | "poor_followup"
+  | "repetitive_tasks"
+  | "team_coordination"
+  | "receivables"
+  | "other";
+export type AcquisitionVsConversion =
+  | "acquisition"
+  | "conversion"
+  | "both"
+  | "scaling";
+export type CustomerFollowup = "manual" | "excel" | "crm" | "none";
+export type TeamTaskManagement = "verbal_chat" | "checklist_excel" | "task_tool";
+export type ReceivablesChallenge = "serious" | "sometimes" | "none";
 
 export interface AssessmentInput {
   businessName: string;
@@ -20,16 +60,34 @@ export interface AssessmentInput {
   targetMarket: TargetMarket;
   yearsInBusiness: YearsInBusiness;
   teamSize: TeamSize;
+  monthlyProfit: MonthlyProfitRange;
   salesModel: SalesModel;
   customerType: CustomerType;
 
   websiteStatus: WebsiteStatus;
-  socialStatus: SocialStatus;
-  adsExperience: AdsExperience;
+  /** Ordered by priority (max 3) */
+  socialChannels: SocialChannel[];
+  socialActivityLevel?: SocialActivityLevel;
+  socialOther?: string;
+  /** Ordered by priority (max 3) */
+  adsExperiences: AdsExperience[];
+  adsOther?: string;
 
-  discoveryChannel: DiscoveryChannel;
+  /** Step 3: Problem diagnosis */
+  mainChallenges: MainChallenge[];
+  challengeOther?: string;
+  acquisitionVsConversion: AcquisitionVsConversion;
+  customerFollowup: CustomerFollowup;
+  teamTaskManagement?: TeamTaskManagement;
+  receivablesChallenge?: ReceivablesChallenge;
+
+  /** Ordered by priority (max 3) */
+  discoveryChannels: DiscoveryChannel[];
+  discoveryOther?: string;
   websiteRequestFreq: WebsiteRequestFreq;
-  primaryGoal: PrimaryGoal;
+  /** Ordered by priority (max 3) */
+  primaryGoals: PrimaryGoal[];
+  goalOther?: string;
 
   instagramHandle?: string;
   competitors?: string;
@@ -76,9 +134,16 @@ export interface OpportunityEstimate {
   note: string;
 }
 
+export interface AutomationIdea {
+  title: string;
+  detail: string;
+  tag: string;
+}
+
 export interface AssessmentReport {
   keywordGap: KeywordGapItem[];
   opportunity: OpportunityEstimate;
+  automationIdeas: AutomationIdea[];
   isSampleDemo: boolean;
   archetypeTitle: string;
   businessSummary: {
@@ -88,6 +153,7 @@ export interface AssessmentReport {
     city: string;
     yearsLabel: string;
     teamLabel: string;
+    monthlyProfit?: MonthlyProfitRange;
     instagramHandle?: string;
     websiteLabel: string;
   };

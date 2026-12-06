@@ -15,14 +15,19 @@ export const DEMO_PLASCO_INPUT: AssessmentInput = {
   targetMarket: "local",
   yearsInBusiness: "above15",
   teamSize: "1to3",
+  monthlyProfit: "200to500",
   salesModel: "in_person",
   customerType: "b2c",
   websiteStatus: "none",
-  socialStatus: "semi_active",
-  adsExperience: "none",
-  discoveryChannel: "reputation",
+  socialChannels: ["instagram", "whatsapp_business"],
+  socialActivityLevel: "semi_active",
+  adsExperiences: ["none"],
+  mainChallenges: ["low_leads", "repetitive_tasks"],
+  acquisitionVsConversion: "acquisition",
+  customerFollowup: "manual",
+  discoveryChannels: ["reputation", "passersby"],
   websiteRequestFreq: "yes_sometimes",
-  primaryGoal: "local_customers",
+  primaryGoals: ["local_customers", "brand_trust"],
   instagramHandle: "Plascopedar",
   competitors: "پلاسکو کالکشن، پلاسکو پردیس، پلاست تهران",
 };
@@ -43,6 +48,28 @@ export const SAMPLE_PLASCO_REPORT: AssessmentReport = {
     contactRateMax: 6,
     note: "برآورد محافظه‌کارانه برای جستجوهای محلی پلاسکو و جهیزیه در شیراز؛ عدد دقیق به رتبه و کیفیت اجرا بستگی دارد.",
   },
+  automationIdeas: [
+    {
+      title: "پاسخ‌گویی خودکار دایرکت و واتساپ",
+      detail: "ارسال فوری قیمت پکیج‌های پرفروش جهیزیه، ساعات کاری و لوکیشن فروشگاه بدون درگیر کردن تیم ۳ نفره.",
+      tag: "صرفه‌جویی در زمان",
+    },
+    {
+      title: "کاتالوگ دیجیتال با جستجوی سریع",
+      detail: "مشتری پیش از مراجعه حضوری تنوع ظروف و نظم‌دهنده‌ها را می‌بیند و سوالات تکراری تا ۷۰٪ کاهش می‌یابد.",
+      tag: "کاهش سوالات تکراری",
+    },
+    {
+      title: "جمع‌آوری خودکار نظر در گوگل مپ",
+      detail: "ارسال خودکار پیامک تشکر همراه با لینک ثبت نظر پس از خرید حضوری برای صعود سریع در جستجوی «پلاسکو در شیراز».",
+      tag: "رشد سئوی محلی",
+    },
+    {
+      title: "باشگاه مشتریان سبک و یادآور فصلی",
+      detail: "ذخیره شماره خریداران حضوری و ارسال خودکار پیشنهادهای مناسبتی (جهیزیه، پیک‌نیک و خانه‌تکانی).",
+      tag: "افزایش خرید مجدد",
+    },
+  ],
   archetypeTitle: "کسب‌وکار اصیل و باسابقه با پتانسیل جهش محلی",
   businessSummary: {
     name: "فروشگاه پلاسکو",
@@ -51,6 +78,7 @@ export const SAMPLE_PLASCO_REPORT: AssessmentReport = {
     city: "شیراز",
     yearsLabel: "۲۷ سال سابقه فیزیکی",
     teamLabel: "تیم ۳ نفره",
+    monthlyProfit: "200to500",
     instagramHandle: "Plascopedar",
     websiteLabel: "بدون وب‌سایت",
   },
@@ -269,7 +297,19 @@ export function generateAssessmentReport(input: AssessmentInput): AssessmentRepo
     };
   }
 
-  // Rule-based scoring
+  const hasInstagram = input.socialChannels.includes("instagram");
+  const hasAnySocial =
+    input.socialChannels.length > 0 && !input.socialChannels.includes("none");
+  const isActiveSocial = hasAnySocial && input.socialActivityLevel === "active";
+  const hasActiveInstagram = hasInstagram && isActiveSocial;
+  const hasGoogleAdsOrSeo = input.adsExperiences.includes("google_and_seo");
+  const hasAnyAds =
+    input.adsExperiences.length > 0 && !input.adsExperiences.includes("none");
+  const hasReputationDiscovery = input.discoveryChannels.includes("reputation");
+  const hasGoogleDiscovery = input.discoveryChannels.includes("google");
+  const topGoal = input.primaryGoals[0] || "local_customers";
+
+  // Priority-weighted rule-based scoring (Priority 1 > Priority 2 > Priority 3)
   let score = 20;
   if (input.yearsInBusiness === "above15") score += 16;
   else if (input.yearsInBusiness === "5to15") score += 12;
@@ -279,14 +319,23 @@ export function generateAssessmentReport(input: AssessmentInput): AssessmentRepo
   if (input.websiteStatus === "active_pro") score += 24;
   else if (input.websiteStatus === "old_no_traffic") score += 10;
 
-  if (input.socialStatus === "active_instagram") score += 15;
-  else if (input.socialStatus === "semi_active") score += 8;
+  if (isActiveSocial) {
+    score += input.socialChannels[0] === "instagram" ? 15 : 12;
+  } else if (hasAnySocial) {
+    score += 8;
+  }
 
-  if (input.adsExperience === "google_and_seo") score += 16;
-  else if (input.adsExperience === "instagram_only") score += 7;
+  if (hasGoogleAdsOrSeo) {
+    score += input.adsExperiences[0] === "google_and_seo" ? 16 : 12;
+  } else if (hasAnyAds) {
+    score += 7;
+  }
 
-  if (input.discoveryChannel === "google") score += 6;
-  else if (input.discoveryChannel === "reputation") score += 4;
+  if (hasGoogleDiscovery) {
+    score += input.discoveryChannels[0] === "google" ? 6 : 4;
+  } else if (hasReputationDiscovery) {
+    score += 4;
+  }
 
   if (input.teamSize === "above10") score += 3;
   score = Math.min(95, Math.max(18, score));
@@ -307,7 +356,7 @@ export function generateAssessmentReport(input: AssessmentInput): AssessmentRepo
       : "red";
 
   const trustLevel: TrafficLightLevel =
-    input.discoveryChannel === "reputation" ||
+    hasReputationDiscovery ||
     input.yearsInBusiness === "above15" ||
     input.yearsInBusiness === "5to15"
       ? "green"
@@ -322,26 +371,24 @@ export function generateAssessmentReport(input: AssessmentInput): AssessmentRepo
       ? "yellow"
       : "red";
 
-  const socialLevel: TrafficLightLevel =
-    input.socialStatus === "active_instagram"
-      ? "green"
-      : input.socialStatus === "semi_active"
-      ? "yellow"
-      : "red";
+  const socialLevel: TrafficLightLevel = isActiveSocial
+    ? "green"
+    : hasAnySocial
+    ? "yellow"
+    : "red";
 
   const seoLevel: TrafficLightLevel =
-    input.adsExperience === "google_and_seo" && input.websiteStatus === "active_pro"
+    hasGoogleAdsOrSeo && input.websiteStatus === "active_pro"
       ? "green"
-      : input.discoveryChannel === "google" || input.websiteStatus === "old_no_traffic"
+      : hasGoogleDiscovery || input.websiteStatus === "old_no_traffic"
       ? "yellow"
       : "red";
 
-  const adsLevel: TrafficLightLevel =
-    input.adsExperience === "google_and_seo"
-      ? "green"
-      : input.adsExperience === "instagram_only"
-      ? "yellow"
-      : "red";
+  const adsLevel: TrafficLightLevel = hasGoogleAdsOrSeo
+    ? "green"
+    : hasAnyAds
+    ? "yellow"
+    : "red";
 
   const trafficLights: TrafficLightItem[] = [
     {
@@ -437,11 +484,11 @@ export function generateAssessmentReport(input: AssessmentInput): AssessmentRepo
     (input.customerType === "b2c" || input.customerType === "both");
 
   const isInstagramHeavyNoSite =
-    input.socialStatus === "active_instagram" && input.websiteStatus !== "active_pro";
+    hasActiveInstagram && input.websiteStatus !== "active_pro";
 
   const isExistingSiteOverhaul =
     input.websiteStatus === "old_no_traffic" ||
-    (input.websiteStatus === "active_pro" && input.adsExperience !== "google_and_seo");
+    (input.websiteStatus === "active_pro" && !hasGoogleAdsOrSeo);
 
   let archetypeTitle = "کسب‌وکار آماده رشد ساختاریافته دیجیتال";
   let phase1Recommendation: AssessmentReport["phase1Recommendation"];
@@ -502,7 +549,17 @@ export function generateAssessmentReport(input: AssessmentInput): AssessmentRepo
     phase1Recommendation = {
       badge: "استراتژی رشد چابک و کم‌ریسک",
       headline: `فاز اول: تثبیت حضور در گوگل ${input.targetMarket === "local" ? `(${cleanCity})` : "(کشوری)"} + ساختار اعتمادسازی و جذب سرنخ`,
-      rationale: `با تمرکز بر ${input.primaryGoal === "local_customers" ? `جذب مشتریان جدید در ${cleanCity}` : input.primaryGoal === "new_markets" ? "ورود به بازارهای جدید" : "افزایش اعتماد و برندسازی"} و متناسب با ${getTeamLabel(input.teamSize)}، ابتدا زیرساخت جذب مشتری از گوگل را می‌سازیم و سپس فروش آنلاین را توسعه می‌دهیم.`,
+      rationale: `با تمرکز بر ${
+        topGoal === "local_customers"
+          ? `جذب مشتریان جدید در ${cleanCity}`
+          : topGoal === "new_markets"
+          ? "ورود به بازارهای جدید"
+          : topGoal === "online_sales"
+          ? "راه‌اندازی و رشد فروش آنلاین"
+          : topGoal === "other" && input.goalOther?.trim()
+          ? input.goalOther.trim()
+          : "افزایش اعتماد و برندسازی"
+      } (اولویت اول شما) و متناسب با ${getTeamLabel(input.teamSize)}، ابتدا زیرساخت جذب مشتری از گوگل را می‌سازیم و سپس فروش آنلاین را توسعه می‌دهیم.`,
       whyNotHeavyStore:
         "شروع با ساختار چابک باعث می‌شود بودجه بازاریابی به جای هزینه‌های نگهداری فنی، صرف جذب مشتری واقعی شود.",
       recommendedFunnel: [
@@ -533,7 +590,7 @@ export function generateAssessmentReport(input: AssessmentInput): AssessmentRepo
   if (input.websiteStatus === "active_pro") {
     strengths.push("داشتن وب‌سایت حرفه‌ای به عنوان دارایی مستقل برند");
   }
-  if (input.discoveryChannel === "reputation") {
+  if (hasReputationDiscovery) {
     strengths.push(`اعتبار دهان‌به‌دهان و رضایت مشتریان فعلی در ${cleanCity}`);
   }
   if (input.websiteRequestFreq !== "no") {
@@ -653,10 +710,34 @@ export function generateAssessmentReport(input: AssessmentInput): AssessmentRepo
     note: `برآورد محافظه‌کارانه برای «${cleanIndustry}» در ${place}؛ عدد دقیق به رقابت و کیفیت اجرا بستگی دارد.`,
   };
 
+  const automationIdeas: AssessmentReport["automationIdeas"] = [
+    {
+      title: "دستیار پاسخ‌گویی خودکار در واتساپ و اینستاگرام",
+      detail: `پاسخ‌گویی ۲۴ ساعته به سوالات پرتکرار مشتریان ${cleanIndustry} (قیمت، آدرس ${cleanCity} و زمان‌بندی) بدون اشغال وقت تیم.`,
+      tag: "پاسخ‌گویی سریع",
+    },
+    {
+      title: "ثبت هوشمند درخواست یا نوبت‌دهی آنلاین",
+      detail: `جایگزینی تماس‌های پراکنده با فرم هوشمند دریافت نیاز مشتری برای پیگیری منظم‌تر در ${cleanName}.`,
+      tag: "نظم‌دهی فروش",
+    },
+    {
+      title: "سیستم خودکار جمع‌آوری نظرات مشتریان در گوگل",
+      detail: `ارسال خودکار لینک ثبت نظر پس از هر خرید یا خدمت برای بالا بردن رتبه محلی در ${cleanCity}.`,
+      tag: "اعتمادسازی خودکار",
+    },
+    {
+      title: "پیگیری و یادآوری خودکار مشتریان قبلی (CRM سبک)",
+      detail: "ذخیره خودکار اطلاعات مشتریان و ارسال پیشنهادهای فصلی یا یادآوری سرویس دوره‌ای برای افزایش فروش تکراری.",
+      tag: "افزایش فروش مجدد",
+    },
+  ];
+
   return {
     isSampleDemo: false,
     keywordGap,
     opportunity,
+    automationIdeas,
     archetypeTitle,
     businessSummary: {
       name: cleanName,
@@ -665,6 +746,7 @@ export function generateAssessmentReport(input: AssessmentInput): AssessmentRepo
       city: cleanCity,
       yearsLabel: getYearsLabel(input.yearsInBusiness),
       teamLabel: getTeamLabel(input.teamSize),
+      monthlyProfit: input.monthlyProfit,
       instagramHandle: input.instagramHandle?.trim(),
       websiteLabel: getWebsiteLabel(input.websiteStatus),
     },

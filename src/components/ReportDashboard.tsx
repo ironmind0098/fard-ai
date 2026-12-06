@@ -1,11 +1,14 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import {
   ArrowLeft,
+  Bot,
   CalendarRange,
   CheckCircle2,
   Edit3,
+  ExternalLink,
   KeyRound,
   Lock,
   LockOpen,
@@ -13,13 +16,16 @@ import {
   PhoneCall,
   Search,
   ShieldCheck,
+  ShoppingBag,
   Sparkles,
   Target,
   TrendingUp,
   Users,
+  Zap,
 } from "lucide-react";
-import { AssessmentReport, LeadInfo, TrafficLightLevel } from "@/types/assessment";
+import { AssessmentReport, LeadInfo } from "@/types/assessment";
 import ScoreGauge from "./ScoreGauge";
+import AnalysisDonutChart from "./AnalysisDonutChart";
 import { ManafardDivider } from "./ManafardBrand";
 
 interface ReportDashboardProps {
@@ -29,31 +35,6 @@ interface ReportDashboardProps {
   onEditAnswers: () => void;
   onStartNewAssessment: () => void;
   onUnlockSuccess?: (lead: LeadInfo) => void;
-}
-
-function getTrafficLightBadge(level: TrafficLightLevel, statusText: string) {
-  if (level === "green") {
-    return (
-      <span className="inline-flex items-center gap-1.5 rounded-full bg-[#00A862]/10 px-3 py-1 text-xs font-bold text-[#008A52] ring-1 ring-inset ring-[#00A862]/25">
-        <span aria-hidden="true">🟢</span>
-        <span>{statusText}</span>
-      </span>
-    );
-  }
-  if (level === "yellow") {
-    return (
-      <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1 text-xs font-bold text-amber-700 ring-1 ring-inset ring-amber-600/20">
-        <span aria-hidden="true">🟡</span>
-        <span>{statusText}</span>
-      </span>
-    );
-  }
-  return (
-    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E50062]/10 px-3 py-1 text-xs font-bold text-[#A00045] ring-1 ring-inset ring-[#E50062]/25">
-      <span aria-hidden="true">🔴</span>
-      <span>{statusText}</span>
-    </span>
-  );
 }
 
 export default function ReportDashboard({
@@ -233,40 +214,11 @@ export default function ReportDashboard({
 
           </div>
 
-          {/* Traffic-Light Status Table */}
-          <div className="overflow-hidden rounded-[24px] bg-white shadow-[0_8px_30px_rgba(0,0,0,0.05)]">
-            <div className="border-b border-[#EBEBEB] px-6 py-5">
-              <h2 className="text-lg font-bold text-[#0E1629]">
-                جدول وضعیت چراغ‌راهنمایی زیرساخت دیجیتال
-              </h2>
-              <p className="mt-1 text-xs text-[#757575]">
-                ارزیابی دقیق ۶ شاخص کلیدی کسب‌وکار شما در مقایسه با استاندارد بازار
-              </p>
-            </div>
-
-            <div className="divide-y divide-[#EBEBEB]">
-              {report.trafficLights.map((item) => (
-                <div
-                  key={item.id}
-                  className="grid items-center gap-3 px-6 py-4 transition-colors hover:bg-[#F5F5F5]/60 sm:grid-cols-12"
-                >
-                  <div className="sm:col-span-3">
-                    <span className="text-sm font-bold text-[#0E1629]">
-                      {item.label}
-                    </span>
-                  </div>
-                  <div className="sm:col-span-3">
-                    {getTrafficLightBadge(item.level, item.statusText)}
-                  </div>
-                  <div className="sm:col-span-6">
-                    <p className="text-xs leading-6 text-[#525252] sm:text-sm">
-                      {item.note}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
+          {/* Unified Visual At-a-Glance Donut Chart + 6 Traffic-Light Pillars */}
+          <AnalysisDonutChart
+            trafficLights={report.trafficLights}
+            score={report.score}
+          />
 
           {/* Strengths vs Improvement Areas */}
           <div className="grid gap-6 md:grid-cols-2">
@@ -349,11 +301,11 @@ export default function ReportDashboard({
                     <p className="mt-2 text-xs leading-6 text-[#525252] sm:text-sm">
                       بخش‌های قفل‌شده شامل{" "}
                       <strong className="text-[#0E1629]">
-                        تحلیل ۳ رقیب برتر حوزه شما در گوگل و اینستاگرام
+                        تحلیل رقبا، شکاف کلمات کلیدی و نقشه راه ۶ ماهه
                       </strong>{" "}
-                      و{" "}
+                      به‌همراه{" "}
                       <strong className="text-[#0E1629]">
-                        نقشه راه اجرایی ۶ ماهه + کلمات کلیدی پولساز
+                        ایده‌های هوشمندسازی و خودکارسازی کسب‌وکار
                       </strong>{" "}
                       بلافاصله پس از ثبت اطلاعات زیر باز می‌شوند.
                     </p>
@@ -633,6 +585,51 @@ export default function ReportDashboard({
                 </div>
               </div>
 
+              {/* AI Business Automation Ideas (Layer 2 - Unlocked) */}
+              <div className="rounded-[24px] bg-white p-6 shadow-[0_8px_30px_rgba(0,0,0,0.05)] sm:p-8">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#E0F0FF] text-[#114DD4]">
+                      <Bot className="h-6 w-6" />
+                    </div>
+                    <div>
+                      <h2 className="text-lg font-bold text-[#0E1629] sm:text-xl">
+                        هوشمندسازی و خودکارسازی کسب‌وکار
+                      </h2>
+                      <p className="mt-0.5 text-xs text-[#757575] sm:text-sm">
+                        ایده‌های سریع و کاربردی ایجنت fardAi برای راحت‌تر کردن کارهای روزمره و کاهش هزینه‌ها
+                      </p>
+                    </div>
+                  </div>
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[#E50062]/10 px-3 py-1 text-xs font-bold text-[#E50062]">
+                    <Zap className="h-3.5 w-3.5" />
+                    <span>پیشنهاد هوشمند fardAi</span>
+                  </span>
+                </div>
+
+                <ul className="mt-5 grid gap-3.5 sm:grid-cols-2">
+                  {report.automationIdeas.map((idea) => (
+                    <li
+                      key={idea.title}
+                      className="flex flex-col justify-between rounded-2xl bg-[#F5F5F5] p-4 transition-colors hover:bg-[#E0F0FF]/45"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex items-start gap-2">
+                          <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-[#E50062]" />
+                          <h3 className="text-sm font-bold text-[#0E1629]">{idea.title}</h3>
+                        </div>
+                        <span className="shrink-0 rounded-lg bg-white px-2 py-0.5 text-[10px] font-bold text-[#114DD4] shadow-2xs">
+                          {idea.tag}
+                        </span>
+                      </div>
+                      <p className="mt-2 pr-4 text-xs leading-6 text-[#525252]">
+                        {idea.detail}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
               {/* High-Intent Money Keywords */}
               <div className="rounded-[24px] bg-white p-6 shadow-[0_8px_30px_rgba(0,0,0,0.05)] sm:p-8">
                 <div className="flex items-center gap-2.5">
@@ -659,30 +656,66 @@ export default function ReportDashboard({
                 </div>
               </div>
 
-              {/* Agency Consultation CTA */}
-              <div className="flex flex-col items-center justify-between gap-5 rounded-[24px] bg-[#0E1629] p-6 text-white sm:flex-row sm:p-8">
+              {/* Profit-Segmented CTA: Businesses with monthly profit under 200M Toman */}
+              {report.businessSummary.monthlyProfit === "under200" && (
+                <div className="flex flex-col items-start justify-between gap-5 rounded-[24px] border-2 border-[#114DD4]/20 bg-gradient-to-l from-[#E0F0FF]/80 via-white to-white p-6 shadow-[0_8px_30px_rgba(17,77,212,0.08)] sm:flex-row sm:items-center sm:p-8">
+                  <div className="flex items-start gap-4">
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#114DD4] text-white shadow-md shadow-[#114DD4]/25">
+                      <ShoppingBag className="h-6 w-6" />
+                    </div>
+                    <div>
+                      <span className="inline-block rounded-full bg-[#114DD4]/10 px-3 py-0.5 text-[11px] font-bold text-[#114DD4]">
+                        پیشنهاد ویژه کسب‌وکارهای با سود زیر ۲۰۰ میلیون
+                      </span>
+                      <h3 className="mt-1.5 text-lg font-bold text-[#0E1629] sm:text-xl">
+                        شروع سریع و کم‌ریسک با طراحی سایت فروشگاهی و کاتالوگ آنلاین
+                      </h3>
+                      <p className="mt-1 text-xs leading-6 text-[#525252] sm:text-sm">
+                        متناسب با بودجه و مقیاس فعلی {report.businessSummary.name}،
+                        می‌توانید همین امروز با پکیج آماده و استاندارد طراحی سایت مانافرد
+                        ویترین آنلاین خود را راه‌اندازی کنید.
+                      </p>
+                    </div>
+                  </div>
+                  <a
+                    href="https://manafard.com/shop-site-design/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="manafard-cta inline-flex shrink-0 items-center gap-2 rounded-2xl px-6 py-3.5 text-sm font-bold text-white"
+                  >
+                    <span>مشاهده و سفارش طراحی سایت</span>
+                    <ExternalLink className="h-4 w-4" />
+                  </a>
+                </div>
+              )}
+
+              {/* Agency Specialized Consultation CTA (1 Hour - 5M Toman) */}
+              <div className="flex flex-col items-start justify-between gap-5 rounded-[24px] bg-[#0E1629] p-6 text-white sm:flex-row sm:items-center sm:p-8">
                 <div>
-                  <h3 className="text-lg font-bold sm:text-xl">
-                    آماده اجرای فاز اول برای {report.businessSummary.name} هستید؟
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E50062] px-3 py-1 text-[11px] font-bold text-white">
+                    <Sparkles className="h-3.5 w-3.5" />
+                    <span>مشاوره تخصصی ۱ ساعته • ۵ میلیون تومان</span>
+                  </span>
+                  <h3 className="mt-3 text-lg font-bold sm:text-xl">
+                    نیاز به مشاوره تخصصی کسب‌وکار با مدیر سئو مانافرد دارید؟
                   </h3>
                   <p className="mt-1.5 text-xs leading-6 text-slate-300 sm:text-sm">
-                    کارشناسان آژانس مانافرد در یک جلسه ۳۰ دقیقه‌ای رایگان، دقیقاً همین نقشه
-                    راه را با زمان‌بندی و بودجه شفاف با شما مرور می‌کنند.
+                    در یک جلسه ۱ ساعته اختصاصی برای {report.businessSummary.name}، نقشه
+                    راه اجرایی، آنالیز زنده رقبا و برنامه هوشمندسازی را با زمان‌بندی و
+                    بودجه دقیق نهایی کنید.
                   </p>
                 </div>
-                <a
-                  href="#consultation-requested"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    alert(
-                      "درخواست جلسه هم‌فکری شما با تیم مانافرد ثبت شد! همکاران ما به زودی با شما تماس می‌گیرند."
-                    );
-                  }}
+                <Link
+                  href={`/consultation?business=${encodeURIComponent(
+                    report.businessSummary.name
+                  )}&city=${encodeURIComponent(
+                    report.businessSummary.city
+                  )}&score=${report.score}`}
                   className="manafard-cta inline-flex shrink-0 items-center gap-2 rounded-2xl px-6 py-3.5 text-sm font-bold text-white"
                 >
                   <PhoneCall className="h-4 w-4" />
-                  <span>درخواست جلسه هم‌فکری رایگان</span>
-                </a>
+                  <span>مشاهده شرایط و رزرو مشاوره تخصصی</span>
+                </Link>
               </div>
             </div>
           )}

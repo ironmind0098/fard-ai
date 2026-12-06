@@ -14,6 +14,12 @@ function mapInputLabels(input: AssessmentInput) {
     "4to10": "۴ تا ۱۰ نفر",
     above10: "بالای ۱۰ نفر",
   };
+  const profitMap: Record<AssessmentInput["monthlyProfit"], string> = {
+    under200: "زیر ۲۰۰ میلیون تومان",
+    "200to500": "۲۰۰ تا ۵۰۰ میلیون تومان",
+    "500to1b": "۵۰۰ میلیون تا ۱ میلیارد تومان",
+    above1b: "بالای ۱ میلیارد تومان",
+  };
   const salesMap: Record<AssessmentInput["salesModel"], string> = {
     in_person: "فقط حضوری",
     online: "فقط آنلاین",
@@ -29,44 +35,120 @@ function mapInputLabels(input: AssessmentInput) {
     old_no_traffic: "داریم ولی قدیمی و بدون ورودی",
     active_pro: "فعال و حرفه‌ای",
   };
-  const socialMap: Record<AssessmentInput["socialStatus"], string> = {
-    active_instagram: "فعال در اینستاگرام",
-    semi_active: "نیمه‌فعال",
+  const socialMap: Record<string, string> = {
+    instagram: "اینستاگرام",
+    whatsapp_business: "واتساپ بیزنس / ایتا / روبیکا",
+    telegram: "کانال تلگرام",
+    linkedin_aparat: "لینکدین / آپارات / یوتیوب",
     none: "نداریم",
+    other: input.socialOther?.trim()
+      ? `سایر (${input.socialOther.trim()})`
+      : "سایر",
   };
-  const adsMap: Record<AssessmentInput["adsExperience"], string> = {
-    none: "هیچ هزینه‌ای نکرده‌ایم",
-    instagram_only: "فقط تبلیغات اینستاگرام",
+  const socialActivityLabel =
+    input.socialChannels.includes("none") || input.socialChannels.length === 0
+      ? "غیرفعال"
+      : input.socialActivityLevel === "active"
+      ? "فعال و منظم (تولید محتوای مستمر)"
+      : "نیمه‌فعال و پراکنده";
+  const adsMap: Record<string, string> = {
+    instagram_only: "تبلیغات اینستاگرام و اینفلوئنسر",
     google_and_seo: "گوگل ادز و سئو",
+    native_ads: "تبلیغات کلیکی و همسان",
+    local_sms: "تبلیغات محلی، تراکت یا پیامکی",
+    none: "هیچ هزینه‌ای نکرده‌ایم",
+    other: input.adsOther?.trim() ? `سایر (${input.adsOther.trim()})` : "سایر",
   };
-  const discoveryMap: Record<AssessmentInput["discoveryChannel"], string> = {
+  const discoveryMap: Record<string, string> = {
     reputation: "اعتبار محلی و معرفی مشتریان قبلی",
-    passersby: "مراجعه حضوری و رهگذر",
+    passersby: "مراجعه حضوری و رهگذرها",
     instagram: "اینستاگرام و شبکه‌های اجتماعی",
-    google: "جستجو در گوگل",
+    google: "جستجو در گوگل و نقشه",
+    other: input.discoveryOther?.trim()
+      ? `سایر (${input.discoveryOther.trim()})`
+      : "سایر",
   };
   const requestMap: Record<AssessmentInput["websiteRequestFreq"], string> = {
     yes_sometimes: "بله، گاهی",
     yes_often: "بله، زیاد",
     no: "خیر",
   };
-  const goalMap: Record<AssessmentInput["primaryGoal"], string> = {
+  const goalMap: Record<string, string> = {
     local_customers: "جذب مشتری بیشتر در شهر خودمان",
     new_markets: "ورود به بازارهای جدید",
     brand_trust: "افزایش اعتماد و برندسازی",
+    online_sales: "راه‌اندازی یا رشد فروش آنلاین",
+    other: input.goalOther?.trim()
+      ? `سایر (${input.goalOther.trim()})`
+      : "سایر",
+  };
+  const challengeMap: Record<string, string> = {
+    low_leads: "کمبود مشتری جدید و دیده نشدن در بازار",
+    poor_followup: "پیگیری نشدن مشتریان و از دست رفتن فروش",
+    repetitive_tasks: "درگیری زیاد با کارهای تکراری و کمبود وقت",
+    team_coordination: "ناهماهنگی تیم و دشواری مدیریت کارها",
+    receivables: "چالش نقدینگی و وصول مطالبات",
+    other: input.challengeOther?.trim()
+      ? `سایر (${input.challengeOther.trim()})`
+      : "سایر",
+  };
+  const acqConvMap: Record<AssessmentInput["acquisitionVsConversion"], string> = {
+    acquisition: "بیشتر در جذب مشتری جدید (ورودی کم است)",
+    conversion: "بیشتر در تبدیل به خریدار (سوال می‌پرسند ولی خرید نهایی نمی‌شود)",
+    both: "در هر دو (هم جذب هم تبدیل) مشکل داریم",
+    scaling: "مشکل جدی نداریم (تمرکز روی مقیاس‌دهی است)",
+  };
+  const followupMap: Record<AssessmentInput["customerFollowup"], string> = {
+    manual: "دستی و پراکنده (دفترچه، حافظه یا چت واتساپ/اینستاگرام)",
+    excel: "با فایل اکسل یا لیست ساده",
+    crm: "با نرم‌افزار CRM و سیستم منظم",
+    none: "پیگیری منظمی پس از تماس اول انجام نمی‌شود",
+  };
+  const teamTaskMap: Record<string, string> = {
+    verbal_chat: "شفاهی یا در گروه واتساپ / تلگرام",
+    checklist_excel: "با چک‌لیست، اکسل یا گزارش روزانه",
+    task_tool: "با ابزار مدیریت کار و پروژه (میزیتو، ترلو و...)",
+  };
+  const receivablesMap: Record<string, string> = {
+    serious: "چالش جدی است (نقدینگی معوق و پیگیری زمان‌بر)",
+    sometimes: "گاهی ایجاد تاخیر و دردسر می‌کند",
+    none: "چالش خاصی نداریم (فروش عمدتاً نقدی است)",
+  };
+
+  const formatRanked = (items: string[], map: Record<string, string>) => {
+    if (!items || items.length === 0) return "وارد نشده";
+    if (items.length === 1) return map[items[0]] || items[0];
+    return items
+      .map((item, idx) => `اولویت ${idx + 1}: ${map[item] || item}`)
+      .join(" | ");
   };
 
   return {
     years: yearsMap[input.yearsInBusiness],
     team: teamMap[input.teamSize],
+    profit: profitMap[input.monthlyProfit],
     sales: salesMap[input.salesModel],
     customer: customerMap[input.customerType],
     website: websiteMap[input.websiteStatus],
-    social: socialMap[input.socialStatus],
-    ads: adsMap[input.adsExperience],
-    discovery: discoveryMap[input.discoveryChannel],
+    social: formatRanked(input.socialChannels, socialMap),
+    socialActivity: socialActivityLabel,
+    ads: formatRanked(input.adsExperiences, adsMap),
+    challenges: formatRanked(input.mainChallenges || [], challengeMap),
+    acqConv: acqConvMap[input.acquisitionVsConversion] || "وارد نشده",
+    followup: followupMap[input.customerFollowup] || "وارد نشده",
+    teamTask:
+      input.teamSize !== "1to3" && input.teamTaskManagement
+        ? teamTaskMap[input.teamTaskManagement] || "وارد نشده"
+        : "تیم کوچک (۱ تا ۳ نفر)",
+    receivables:
+      (input.customerType !== "b2c" ||
+        (input.mainChallenges || []).includes("receivables")) &&
+      input.receivablesChallenge
+        ? receivablesMap[input.receivablesChallenge] || "وارد نشده"
+        : "فروش نقدی / موضوعیت ندارد",
+    discovery: formatRanked(input.discoveryChannels, discoveryMap),
     websiteReq: requestMap[input.websiteRequestFreq],
-    goal: goalMap[input.primaryGoal],
+    goal: formatRanked(input.primaryGoals, goalMap),
     market: input.targetMarket === "local" ? "محلی / شهری" : "سراسر کشور",
   };
 }
@@ -99,7 +181,7 @@ export async function POST(request: Request) {
 اصول استراتژیک مهم:
 1. هرگز نسخه تکراری و سنگین نپیچ! مثلاً برای یک کسب‌وکار سنتی باسابقه با تیم کوچک (۱ تا ۳ نفر) و بدون وب‌سایت، فروشگاه اینترنتی سنگین از روز اول پیشنهاد نده؛ بلکه مسیر مرحله‌ای (سئوی محلی شهر + تبدیل سابقه به سیگنال اعتماد + کاتالوگ آنلاین یا لندینگ کاربردی) پیشنهاد بده.
 2. اگر کسب‌وکار کلینیک، رستوران، تولیدی، آموزشگاه، دفتر وکالت، خدمات فنی، فروشگاه پوشاک یا هر صنف دیگری است، مثال‌ها، دسته‌بندی‌ها، تحلیل رقبا، نقشه راه ۶ ماهه و کلمات کلیدی باید ۱۰۰٪ مختص همان صنف و شهر باشند.
-3. امتیاز (score) بین ۲۰ تا ۹۵ و منطقی بر اساس وضعیت واقعی دارایی‌های دیجیتال و سابقه باشد.
+3. امتیاز (score) بین ۲۰ تا ۹۵ و منطقی بر اساس وضعیت واقعی دارایی‌های دیجیتال و سابقه باشد. در سوال‌های چندگزینه‌ای، «اولویت ۱» بیشترین وزن و «اولویت ۲ و ۳» وزن مکمل دارند؛ نقشه راه ۶ ماهه را طوری بچین که فاز ۱ مستقیماً به «اولویت ۱» اهداف کاربر پاسخ دهد و فاز ۲ و ۳ اولویت‌های بعدی را پوشش دهند.
 4. خروجی را فقط و فقط به صورت یک JSON معتبر مطابق ساختار زیر برگردان (بدون هیچ متن اضافه یا markdown):
 
 {
@@ -166,10 +248,18 @@ export async function POST(request: Request) {
     "contactRateMin": 3,
     "contactRateMax": 6,
     "note": "یک جمله درباره مبنای این برآورد محافظه‌کارانه"
-  }
+  },
+  "automationIdeas": [
+    {
+      "title": "عنوان کوتاه ایده هوشمندسازی/خودکارسازی (۳ تا ۶ کلمه)",
+      "detail": "یک جمله کوتاه و عملیاتی درباره چگونگی راحت‌تر کردن کار و کاهش هزینه/زمان برای همین شغل",
+      "tag": "برچسب ۲ کلمه‌ای (مثلاً صرفه‌جویی زمان، پاسخ‌گویی ۲۴ ساعته، پیگیری خودکار)"
+    }
+  ]
 }
 
 دقت کن:
+- automationIdeas دقیقاً ۴ تا ۵ آیتم کوتاه، کاربردی و ۱۰۰٪ مختص همین شغل، تعداد تیم و سود ماهانه باشد (ایده‌های واقعی خودکارسازی مثل چت‌بات/پاسخ خودکار دایرکت و واتساپ، نوبت‌دهی یا پیش‌فاکتور خودکار، جمع‌آوری خودکار نظر گوگل، یادآور هوشمند خرید مجدد و...).
 - keywordGap دقیقاً ۵ تا ۶ آیتم باشد؛ intent فقط «خرید فوری» یا «اطلاعاتی»، competition فقط «کم»، «متوسط» یا «زیاد».
 - opportunity یک برآورد محافظه‌کارانه و بازه‌ای از جستجوی ماهانه همین شغل در همین شهر و نرخ تماس ۲ تا ۸ درصد است؛ اعداد صحیح باشند.
 - آرایه competitors فقط شامل رقبایی باشد که کاربر نام برده (حداکثر ۲)؛ اگر نامی وارد نشده فقط یک کارت «نتایج محلی گوگل در [شهر]» بده. نام رقیب نساز.
@@ -182,11 +272,18 @@ export async function POST(request: Request) {
 - محدوده بازار هدف: ${labels.market}
 - سابقه فعالیت: ${labels.years}
 - تعداد اعضای تیم: ${labels.team}
+- میانگین سود ماهانه: ${labels.profit}
 - مدل فروش فعلی: ${labels.sales}
 - نوع مشتریان: ${labels.customer}
 - وضعیت وب‌سایت: ${labels.website}
 - وضعیت شبکه‌های اجتماعی: ${labels.social}
+- سطح فعالیت در شبکه‌های اجتماعی: ${labels.socialActivity}
 - تجربه تبلیغات دیجیتال: ${labels.ads}
+- بزرگ‌ترین چالش‌های فعلی (به ترتیب اولویت): ${labels.challenges}
+- گلوگاه اصلی (جذب در برابر تبدیل): ${labels.acqConv}
+- نحوه پیگیری مشتریان: ${labels.followup}
+- مدیریت وظایف کارکنان: ${labels.teamTask}
+- وضعیت وصول مطالبات: ${labels.receivables}
 - نحوه آشنایی مشتریان فعلی: ${labels.discovery}
 - آیا مشتریان سراغ سایت/سفارش آنلاین گرفته‌اند: ${labels.websiteReq}
 - مهم‌ترین هدف ۶ ماه آینده: ${labels.goal}
@@ -299,6 +396,10 @@ export async function POST(request: Request) {
         Number.isFinite(parsed.opportunity.contactRateMax)
           ? parsed.opportunity
           : fallbackReport.opportunity,
+      automationIdeas:
+        Array.isArray(parsed.automationIdeas) && parsed.automationIdeas.length >= 3
+          ? parsed.automationIdeas
+          : fallbackReport.automationIdeas,
     };
 
     return NextResponse.json({

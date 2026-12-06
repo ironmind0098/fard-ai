@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import {
+  AlertCircle,
   ArrowLeft,
   ArrowRight,
   Building2,
@@ -12,8 +13,16 @@ import {
   UserPlus,
   Wand2,
 } from "lucide-react";
-import { AssessmentInput } from "@/types/assessment";
+import {
+  AdsExperience,
+  AssessmentInput,
+  DiscoveryChannel,
+  MainChallenge,
+  PrimaryGoal,
+  SocialChannel,
+} from "@/types/assessment";
 import { DEMO_PLASCO_INPUT } from "@/lib/assessment-engine";
+import RankedMultiSelect, { RankedOption } from "./RankedMultiSelect";
 
 interface AssessmentWizardProps {
   initialData: AssessmentInput;
@@ -24,8 +33,148 @@ interface AssessmentWizardProps {
 const STEPS = [
   { id: 1, title: "هویت و بلوغ کسب‌وکار", icon: Building2 },
   { id: 2, title: "دارایی‌های دیجیتال فعلی", icon: Globe },
-  { id: 3, title: "رفتار مشتری و اهداف", icon: Target },
-  { id: 4, title: "اطلاعات تکمیلی (اختیاری)", icon: UserPlus },
+  { id: 3, title: "شناخت مشکلات و چالش‌ها", icon: AlertCircle },
+  { id: 4, title: "رفتار مشتری و اهداف", icon: Target },
+  { id: 5, title: "اطلاعات تکمیلی (اختیاری)", icon: UserPlus },
+];
+
+const SOCIAL_OPTIONS: RankedOption<SocialChannel>[] = [
+  {
+    value: "instagram",
+    title: "اینستاگرام",
+    desc: "معرفی محصول/خدمات، استوری و تعامل با مخاطب",
+  },
+  {
+    value: "whatsapp_business",
+    title: "واتساپ بیزنس / ایتا / روبیکا",
+    desc: "ارتباط و فروش از طریق پیام‌رسان‌ها",
+  },
+  {
+    value: "telegram",
+    title: "کانال تلگرام",
+    desc: "معرفی محصولات و ارتباط در تلگرام",
+  },
+  {
+    value: "linkedin_aparat",
+    title: "لینکدین / آپارات / یوتیوب",
+    desc: "حضور ویدیویی یا شبکه‌های تخصصی",
+  },
+  {
+    value: "none",
+    title: "نداریم",
+    desc: "در شبکه‌های اجتماعی فعالیتی نداریم",
+  },
+  {
+    value: "other",
+    title: "سایر",
+    desc: "شبکه اجتماعی یا پلتفرم دیگر",
+  },
+];
+
+const ADS_OPTIONS: RankedOption<AdsExperience>[] = [
+  {
+    value: "instagram_only",
+    title: "تبلیغات اینستاگرام و اینفلوئنسر",
+    desc: "تجربه تبلیغ در پیج‌ها و استوری‌ها",
+  },
+  {
+    value: "google_and_seo",
+    title: "گوگل ادز و سئو",
+    desc: "تبلیغ در جستجوی گوگل یا سرمایه‌گذاری روی سئو",
+  },
+  {
+    value: "native_ads",
+    title: "تبلیغات کلیکی و همسان",
+    desc: "پلتفرم‌هایی مانند یکتانت، صباویژن و...",
+  },
+  {
+    value: "local_sms",
+    title: "تبلیغات محلی، تراکت یا پیامکی",
+    desc: "ارسال پیامک منطقه‌ای یا تبلیغات محیطی",
+  },
+  {
+    value: "none",
+    title: "هیچ هزینه‌ای نکرده‌ایم",
+    desc: "تاکنون تبلیغات آنلاین انجام نداده‌ایم",
+  },
+  {
+    value: "other",
+    title: "سایر",
+    desc: "روش تبلیغاتی دیگر",
+  },
+];
+
+const CHALLENGE_OPTIONS: RankedOption<MainChallenge>[] = [
+  {
+    value: "low_leads",
+    title: "کمبود مشتری جدید و دیده نشدن در بازار",
+  },
+  {
+    value: "poor_followup",
+    title: "پیگیری نشدن مشتریان و از دست رفتن فروش",
+  },
+  {
+    value: "repetitive_tasks",
+    title: "درگیری زیاد با کارهای تکراری و کمبود وقت",
+  },
+  {
+    value: "team_coordination",
+    title: "ناهماهنگی تیم و دشواری مدیریت کارها",
+  },
+  {
+    value: "receivables",
+    title: "چالش نقدینگی و وصول مطالبات",
+  },
+  {
+    value: "other",
+    title: "سایر",
+  },
+];
+
+const DISCOVERY_OPTIONS: RankedOption<DiscoveryChannel>[] = [
+  {
+    value: "reputation",
+    title: "اعتبار محلی و معرفی مشتریان قبلی",
+  },
+  {
+    value: "passersby",
+    title: "مراجعه حضوری و رهگذرها",
+  },
+  {
+    value: "instagram",
+    title: "اینستاگرام و شبکه‌های اجتماعی",
+  },
+  {
+    value: "google",
+    title: "جستجو در گوگل و نقشه",
+  },
+  {
+    value: "other",
+    title: "سایر",
+  },
+];
+
+const GOAL_OPTIONS: RankedOption<PrimaryGoal>[] = [
+  {
+    value: "local_customers",
+    title: "جذب مشتری بیشتر در شهر خودمان",
+  },
+  {
+    value: "new_markets",
+    title: "ورود به بازارهای جدید",
+  },
+  {
+    value: "brand_trust",
+    title: "افزایش اعتماد و برندسازی",
+  },
+  {
+    value: "online_sales",
+    title: "راه‌اندازی یا رشد فروش آنلاین",
+  },
+  {
+    value: "other",
+    title: "سایر",
+  },
 ];
 
 export default function AssessmentWizard({
@@ -57,7 +206,25 @@ export default function AssessmentWizard({
         return;
       }
     }
-    if (step < 4) {
+    if (step === 2) {
+      if (form.socialChannels.length === 0 || form.adsExperiences.length === 0) {
+        setErrorMsg("لطفاً برای هر سوال حداقل یک گزینه را انتخاب کنید.");
+        return;
+      }
+    }
+    if (step === 3) {
+      if (form.mainChallenges.length === 0) {
+        setErrorMsg("لطفاً حداقل یک چالش اصلی کسب‌وکار خود را انتخاب کنید.");
+        return;
+      }
+    }
+    if (step === 4) {
+      if (form.discoveryChannels.length === 0 || form.primaryGoals.length === 0) {
+        setErrorMsg("لطفاً برای هر سوال حداقل یک اولویت را انتخاب کنید.");
+        return;
+      }
+    }
+    if (step < 5) {
       setStep((s) => s + 1);
       window.scrollTo({ top: 0, behavior: "smooth" });
     } else {
@@ -74,7 +241,11 @@ export default function AssessmentWizard({
     }
   };
 
-  const progressPercent = (step / 4) * 100;
+  const showTeamTaskQuestion = form.teamSize !== "1to3";
+  const showReceivablesQuestion =
+    form.customerType !== "b2c" || form.mainChallenges.includes("receivables");
+
+  const progressPercent = (step / 5) * 100;
 
   return (
     <main className="flex-1 bg-[#EBEBEB] py-8 sm:py-12">
@@ -83,7 +254,7 @@ export default function AssessmentWizard({
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
           <div>
             <span className="text-xs font-bold text-[#E50062]">
-              مرحله {step} از ۴
+              مرحله {step} از ۵
             </span>
             <h1 className="mt-0.5 text-xl font-bold text-[#0E1629] sm:text-2xl">
               {STEPS[step - 1].title}
@@ -110,7 +281,7 @@ export default function AssessmentWizard({
             />
           </div>
 
-          <div className="mt-4 grid grid-cols-4 gap-2">
+          <div className="mt-4 grid grid-cols-5 gap-2">
             {STEPS.map((s) => {
               const Icon = s.icon;
               const isCompleted = step > s.id;
@@ -122,7 +293,7 @@ export default function AssessmentWizard({
                   onClick={() => {
                     if (s.id < step) setStep(s.id);
                   }}
-                  className={`flex items-center gap-2 rounded-xl p-2.5 text-right transition-all ${
+                  className={`flex items-center gap-2 rounded-xl p-2 text-right transition-all ${
                     isCurrent
                       ? "bg-white shadow-sm ring-2 ring-[#114DD4]"
                       : isCompleted
@@ -141,7 +312,7 @@ export default function AssessmentWizard({
                   >
                     {isCompleted ? <Check className="h-4 w-4" /> : <Icon className="h-3.5 w-3.5" />}
                   </div>
-                  <span className="hidden text-xs font-bold sm:block truncate">
+                  <span className="hidden text-[11px] font-bold sm:block truncate">
                     {s.title}
                   </span>
                 </button>
@@ -271,6 +442,43 @@ export default function AssessmentWizard({
                 </div>
               </div>
 
+              <div>
+                <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                  <label className="block text-[13px] font-bold text-[#0E1629]">
+                    میانگین سود ماهانه کسب‌وکار (تومان)
+                  </label>
+                  <span className="text-[11px] font-medium text-[#757575]">
+                    تقریبی — برای تطبیق نقشه راه با بودجه واقعی شما
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                  {[
+                    { value: "under200", label: "زیر ۲۰۰ میلیون" },
+                    { value: "200to500", label: "۲۰۰ تا ۵۰۰ میلیون" },
+                    { value: "500to1b", label: "۵۰۰ میلیون تا ۱ میلیارد" },
+                    { value: "above1b", label: "بالای ۱ میلیارد" },
+                  ].map((opt) => (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      onClick={() =>
+                        updateField(
+                          "monthlyProfit",
+                          opt.value as AssessmentInput["monthlyProfit"]
+                        )
+                      }
+                      className={`rounded-xl px-3 py-3 text-xs font-bold transition-all cursor-pointer ${
+                        form.monthlyProfit === opt.value
+                          ? "bg-[#114DD4] text-white shadow-[0_4px_12px_rgba(17,77,212,0.25)]"
+                          : "bg-[#F5F5F5] text-[#292929] hover:bg-[#E0F0FF]"
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
               <div className="grid gap-5 sm:grid-cols-2">
                 <div>
                   <label className="mb-2 block text-[13px] font-bold text-[#0E1629]">
@@ -333,7 +541,7 @@ export default function AssessmentWizard({
 
           {/* STEP 2 */}
           {step === 2 && (
-            <div className="space-y-7">
+            <div className="space-y-8">
               <div>
                 <label className="mb-3 block text-sm font-bold text-[#0E1629]">
                   ۱. وضعیت فعلی وب‌سایت شما چیست؟
@@ -375,115 +583,176 @@ export default function AssessmentWizard({
                 </div>
               </div>
 
-              <div>
-                <label className="mb-3 block text-sm font-bold text-[#0E1629]">
-                  ۲. وضعیت شبکه‌های اجتماعی (اینستاگرام و...)؟
-                </label>
-                <div className="grid gap-3 sm:grid-cols-3">
-                  {[
-                    {
-                      value: "active_instagram",
-                      title: "فعال در اینستاگرام",
-                      desc: "انتشار منظم پست/استوری و تعامل با مخاطب",
-                    },
-                    {
-                      value: "semi_active",
-                      title: "نیمه‌فعال",
-                      desc: "پیج داریم اما تولید محتوا نامنظم است",
-                    },
-                    {
-                      value: "none",
-                      title: "نداریم",
-                      desc: "در شبکه‌های اجتماعی فعالیتی نداریم",
-                    },
-                  ].map((opt) => (
-                    <button
-                      key={opt.value}
-                      type="button"
-                      onClick={() =>
-                        updateField("socialStatus", opt.value as AssessmentInput["socialStatus"])
-                      }
-                      className={`flex flex-col items-start rounded-2xl p-4 text-right transition-all cursor-pointer ${
-                        form.socialStatus === opt.value
-                          ? "bg-[#E0F0FF]/70 ring-2 ring-[#114DD4]"
-                          : "bg-[#F5F5F5] hover:bg-[#EBEBEB]/80"
-                      }`}
-                    >
-                      <span className="text-sm font-bold text-[#0E1629]">{opt.title}</span>
-                      <span className="mt-1 text-xs leading-5 text-[#757575]">{opt.desc}</span>
-                    </button>
-                  ))}
-                </div>
+              <div className="space-y-4">
+                <RankedMultiSelect
+                  label="۲. در کدام شبکه‌های اجتماعی فعال هستید؟"
+                  options={SOCIAL_OPTIONS}
+                  selected={form.socialChannels}
+                  onChange={(next) => updateField("socialChannels", next)}
+                  maxSelections={3}
+                  exclusiveValue="none"
+                  otherValue="other"
+                  otherText={form.socialOther || ""}
+                  onOtherTextChange={(txt) => updateField("socialOther", txt)}
+                  otherPlaceholder="نام شبکه اجتماعی یا پلتفرم دیگر را بنویسید..."
+                  columns={3}
+                />
+
+                {form.socialChannels.length > 0 &&
+                  !form.socialChannels.includes("none") && (
+                    <div className="animate-fade-in rounded-2xl bg-[#F5F5F5]/80 p-4">
+                      <label className="mb-2.5 block text-xs font-bold text-[#0E1629]">
+                        سطح فعالیت شما در این شبکه‌ها چگونه است؟
+                      </label>
+                      <div className="grid grid-cols-2 gap-2.5">
+                        {[
+                          {
+                            value: "active",
+                            label: "فعال و منظم (تولید محتوای مستمر)",
+                          },
+                          {
+                            value: "semi_active",
+                            label: "نیمه‌فعال و پراکنده",
+                          },
+                        ].map((opt) => (
+                          <button
+                            key={opt.value}
+                            type="button"
+                            onClick={() =>
+                              updateField(
+                                "socialActivityLevel",
+                                opt.value as AssessmentInput["socialActivityLevel"]
+                              )
+                            }
+                            className={`rounded-xl px-3 py-2.5 text-xs font-bold transition-all cursor-pointer ${
+                              (form.socialActivityLevel || "semi_active") === opt.value
+                                ? "bg-[#114DD4] text-white shadow-[0_4px_12px_rgba(17,77,212,0.22)]"
+                                : "bg-white text-[#292929] hover:bg-[#E0F0FF]"
+                            }`}
+                          >
+                            {opt.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
               </div>
 
-              <div>
-                <label className="mb-3 block text-sm font-bold text-[#0E1629]">
-                  ۳. تجربه قبلی در تبلیغات دیجیتال؟
-                </label>
-                <div className="grid gap-3 sm:grid-cols-3">
-                  {[
-                    {
-                      value: "none",
-                      title: "هیچ هزینه‌ای نکرده‌ایم",
-                      desc: "تاکنون تبلیغات آنلاین انجام نداده‌ایم",
-                    },
-                    {
-                      value: "instagram_only",
-                      title: "فقط تبلیغات اینستاگرام",
-                      desc: "تجربه تبلیغ در پیج‌ها و اینفلوئنسرها",
-                    },
-                    {
-                      value: "google_and_seo",
-                      title: "گوگل ادز و سئو",
-                      desc: "تبلیغ در جستجوی گوگل یا سرمایه‌گذاری روی سئو",
-                    },
-                  ].map((opt) => (
-                    <button
-                      key={opt.value}
-                      type="button"
-                      onClick={() =>
-                        updateField("adsExperience", opt.value as AssessmentInput["adsExperience"])
-                      }
-                      className={`flex flex-col items-start rounded-2xl p-4 text-right transition-all cursor-pointer ${
-                        form.adsExperience === opt.value
-                          ? "bg-[#E0F0FF]/70 ring-2 ring-[#114DD4]"
-                          : "bg-[#F5F5F5] hover:bg-[#EBEBEB]/80"
-                      }`}
-                    >
-                      <span className="text-sm font-bold text-[#0E1629]">{opt.title}</span>
-                      <span className="mt-1 text-xs leading-5 text-[#757575]">{opt.desc}</span>
-                    </button>
-                  ))}
-                </div>
-              </div>
+              <RankedMultiSelect
+                label="۳. تجربه قبلی در تبلیغات دیجیتال؟"
+                options={ADS_OPTIONS}
+                selected={form.adsExperiences}
+                onChange={(next) => updateField("adsExperiences", next)}
+                maxSelections={3}
+                exclusiveValue="none"
+                otherValue="other"
+                otherText={form.adsOther || ""}
+                onOtherTextChange={(txt) => updateField("adsOther", txt)}
+                otherPlaceholder="نوع تبلیغات دیگری که انجام داده‌اید را بنویسید..."
+                columns={3}
+              />
             </div>
           )}
 
-          {/* STEP 3 */}
+          {/* STEP 3: Problem Diagnosis */}
           {step === 3 && (
-            <div className="space-y-7">
+            <div className="space-y-8">
+              <RankedMultiSelect
+                label="۱. بزرگ‌ترین چالش فعلی کسب‌وکار شما چیست؟"
+                options={CHALLENGE_OPTIONS}
+                selected={form.mainChallenges}
+                onChange={(next) => updateField("mainChallenges", next)}
+                maxSelections={3}
+                otherValue="other"
+                otherText={form.challengeOther || ""}
+                onOtherTextChange={(txt) => updateField("challengeOther", txt)}
+                otherPlaceholder="چالش اصلی دیگری که با آن روبه‌رو هستید بنویسید..."
+                columns={2}
+              />
+
               <div>
                 <label className="mb-3 block text-sm font-bold text-[#0E1629]">
-                  ۱. مشتریان در حال حاضر چگونه شما را پیدا می‌کنند؟
+                  ۲. در جذب مشتری مشکل دارید یا تبدیل مشتری به خریدار؟
                 </label>
                 <div className="grid gap-3 sm:grid-cols-2">
                   {[
-                    { value: "reputation", label: "اعتبار محلی و معرفی مشتریان قبلی" },
-                    { value: "passersby", label: "مراجعه حضوری و رهگذرها" },
-                    { value: "instagram", label: "اینستاگرام و شبکه‌های اجتماعی" },
-                    { value: "google", label: "جستجو در گوگل و نقشه" },
+                    {
+                      value: "acquisition",
+                      title: "بیشتر در جذب مشتری جدید",
+                      desc: "ورودی و تعداد مراجعین کم است",
+                    },
+                    {
+                      value: "conversion",
+                      title: "بیشتر در تبدیل به خریدار",
+                      desc: "سوال می‌پرسند ولی خرید نهایی نمی‌شود",
+                    },
+                    {
+                      value: "both",
+                      title: "در هر دو مشکل داریم",
+                      desc: "هم ورودی کم است هم نرخ تبدیل پایین است",
+                    },
+                    {
+                      value: "scaling",
+                      title: "مشکل جدی نداریم",
+                      desc: "تمرکز ما روی رشد بیشتر و مقیاس‌دهی است",
+                    },
                   ].map((opt) => (
                     <button
                       key={opt.value}
                       type="button"
                       onClick={() =>
                         updateField(
-                          "discoveryChannel",
-                          opt.value as AssessmentInput["discoveryChannel"]
+                          "acquisitionVsConversion",
+                          opt.value as AssessmentInput["acquisitionVsConversion"]
                         )
                       }
-                      className={`rounded-2xl px-4 py-3.5 text-right text-sm font-bold transition-all cursor-pointer ${
-                        form.discoveryChannel === opt.value
+                      className={`flex flex-col items-start rounded-2xl p-4 text-right transition-all cursor-pointer ${
+                        form.acquisitionVsConversion === opt.value
+                          ? "bg-[#E0F0FF]/70 ring-2 ring-[#114DD4]"
+                          : "bg-[#F5F5F5] hover:bg-[#EBEBEB]/80"
+                      }`}
+                    >
+                      <span className="text-sm font-bold text-[#0E1629]">{opt.title}</span>
+                      <span className="mt-1 text-xs leading-5 text-[#757575]">{opt.desc}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <label className="mb-3 block text-sm font-bold text-[#0E1629]">
+                  ۳. پیگیری مشتریان چگونه انجام می‌شود؟
+                </label>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {[
+                    {
+                      value: "manual",
+                      label: "دستی و پراکنده (دفترچه، حافظه یا چت واتساپ/اینستاگرام)",
+                    },
+                    {
+                      value: "excel",
+                      label: "با فایل اکسل یا لیست ساده",
+                    },
+                    {
+                      value: "crm",
+                      label: "با نرم‌افزار CRM و سیستم منظم",
+                    },
+                    {
+                      value: "none",
+                      label: "پیگیری منظمی پس از تماس اول انجام نمی‌شود",
+                    },
+                  ].map((opt) => (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      onClick={() =>
+                        updateField(
+                          "customerFollowup",
+                          opt.value as AssessmentInput["customerFollowup"]
+                        )
+                      }
+                      className={`rounded-2xl px-4 py-3.5 text-right text-xs font-bold leading-6 transition-all sm:text-sm cursor-pointer ${
+                        form.customerFollowup === opt.value
                           ? "bg-[#E0F0FF]/70 text-[#114DD4] ring-2 ring-[#114DD4]"
                           : "bg-[#F5F5F5] text-[#292929] hover:bg-[#EBEBEB]/80"
                       }`}
@@ -493,6 +762,109 @@ export default function AssessmentWizard({
                   ))}
                 </div>
               </div>
+
+              {showTeamTaskQuestion && (
+                <div className="animate-fade-in">
+                  <label className="mb-3 block text-sm font-bold text-[#0E1629]">
+                    ۴. مدیریت وظایف کارکنان چگونه است؟
+                  </label>
+                  <div className="grid gap-3 sm:grid-cols-3">
+                    {[
+                      {
+                        value: "verbal_chat",
+                        label: "شفاهی یا در گروه واتساپ / تلگرام",
+                      },
+                      {
+                        value: "checklist_excel",
+                        label: "با چک‌لیست، اکسل یا گزارش روزانه",
+                      },
+                      {
+                        value: "task_tool",
+                        label: "با ابزار مدیریت کار (میزیتو، ترلو و...)",
+                      },
+                    ].map((opt) => (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        onClick={() =>
+                          updateField(
+                            "teamTaskManagement",
+                            opt.value as AssessmentInput["teamTaskManagement"]
+                          )
+                        }
+                        className={`rounded-2xl px-4 py-3.5 text-right text-xs font-bold leading-6 transition-all cursor-pointer ${
+                          (form.teamTaskManagement || "verbal_chat") === opt.value
+                            ? "bg-[#E0F0FF]/70 text-[#114DD4] ring-2 ring-[#114DD4]"
+                            : "bg-[#F5F5F5] text-[#292929] hover:bg-[#EBEBEB]/80"
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {showReceivablesQuestion && (
+                <div className="animate-fade-in">
+                  <label className="mb-3 block text-sm font-bold text-[#0E1629]">
+                    {showTeamTaskQuestion ? "۵." : "۴."} وصول مطالبات چقدر برای شما چالش ایجاد
+                    می‌کند؟
+                  </label>
+                  <div className="grid gap-3 sm:grid-cols-3">
+                    {[
+                      {
+                        value: "serious",
+                        label: "چالش جدی است (نقدینگی معوق)",
+                      },
+                      {
+                        value: "sometimes",
+                        label: "گاهی تاخیر و دردسر دارد",
+                      },
+                      {
+                        value: "none",
+                        label: "چالش خاصی نداریم (عمدتاً نقدی)",
+                      },
+                    ].map((opt) => (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        onClick={() =>
+                          updateField(
+                            "receivablesChallenge",
+                            opt.value as AssessmentInput["receivablesChallenge"]
+                          )
+                        }
+                        className={`rounded-2xl px-4 py-3.5 text-right text-xs font-bold leading-6 transition-all cursor-pointer ${
+                          (form.receivablesChallenge || "sometimes") === opt.value
+                            ? "bg-[#E0F0FF]/70 text-[#114DD4] ring-2 ring-[#114DD4]"
+                            : "bg-[#F5F5F5] text-[#292929] hover:bg-[#EBEBEB]/80"
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* STEP 4: Customer Behavior & Goals */}
+          {step === 4 && (
+            <div className="space-y-8">
+              <RankedMultiSelect
+                label="۱. مشتریان در حال حاضر چگونه شما را پیدا می‌کنند؟"
+                options={DISCOVERY_OPTIONS}
+                selected={form.discoveryChannels}
+                onChange={(next) => updateField("discoveryChannels", next)}
+                maxSelections={3}
+                otherValue="other"
+                otherText={form.discoveryOther || ""}
+                onOtherTextChange={(txt) => updateField("discoveryOther", txt)}
+                otherPlaceholder="روش دیگری که مشتریان شما را پیدا می‌کنند بنویسید..."
+                columns={2}
+              />
 
               <div>
                 <label className="mb-3 block text-sm font-bold text-[#0E1629]">
@@ -525,38 +897,23 @@ export default function AssessmentWizard({
                 </div>
               </div>
 
-              <div>
-                <label className="mb-3 block text-sm font-bold text-[#0E1629]">
-                  ۳. مهم‌ترین هدف شما برای ۶ ماه آینده چیست؟
-                </label>
-                <div className="grid gap-3 sm:grid-cols-3">
-                  {[
-                    { value: "local_customers", label: "جذب مشتری بیشتر در شهر خودمان" },
-                    { value: "new_markets", label: "ورود به بازارهای جدید" },
-                    { value: "brand_trust", label: "افزایش اعتماد و برندسازی" },
-                  ].map((opt) => (
-                    <button
-                      key={opt.value}
-                      type="button"
-                      onClick={() =>
-                        updateField("primaryGoal", opt.value as AssessmentInput["primaryGoal"])
-                      }
-                      className={`rounded-2xl px-4 py-3.5 text-right text-sm font-bold transition-all cursor-pointer ${
-                        form.primaryGoal === opt.value
-                          ? "bg-[#E0F0FF]/70 text-[#114DD4] ring-2 ring-[#114DD4]"
-                          : "bg-[#F5F5F5] text-[#292929] hover:bg-[#EBEBEB]/80"
-                      }`}
-                    >
-                      {opt.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
+              <RankedMultiSelect
+                label="۳. مهم‌ترین اهداف شما برای ۶ ماه آینده چیست؟"
+                options={GOAL_OPTIONS}
+                selected={form.primaryGoals}
+                onChange={(next) => updateField("primaryGoals", next)}
+                maxSelections={3}
+                otherValue="other"
+                otherText={form.goalOther || ""}
+                onOtherTextChange={(txt) => updateField("goalOther", txt)}
+                otherPlaceholder="هدف اختصاصی خود برای ۶ ماه آینده را بنویسید..."
+                columns={2}
+              />
             </div>
           )}
 
-          {/* STEP 4 */}
-          {step === 4 && (
+          {/* STEP 5: Optional Details */}
+          {step === 5 && (
             <div className="space-y-6">
               <div className="rounded-2xl bg-[#E0F0FF]/60 p-4 text-sm text-[#0E1629]">
                 <span className="font-bold text-[#114DD4]">کاملاً اختیاری:</span> اگر آیدی
@@ -605,7 +962,7 @@ export default function AssessmentWizard({
             </button>
 
             <div className="flex items-center gap-3">
-              {step === 4 && (
+              {step === 5 && (
                 <button
                   type="button"
                   onClick={() => onComplete(form)}
@@ -620,7 +977,7 @@ export default function AssessmentWizard({
                 onClick={handleNext}
                 className="manafard-cta inline-flex items-center gap-2 rounded-2xl px-6 py-3 text-sm font-bold text-white active:scale-[0.98] cursor-pointer"
               >
-                {step === 4 ? (
+                {step === 5 ? (
                   <>
                     <Sparkles className="h-4 w-4" />
                     <span>مشاهده نتیجه ارزیابی</span>
