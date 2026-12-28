@@ -9,7 +9,6 @@ import {
 
 export const DEMO_PLASCO_INPUT: AssessmentInput = {
   businessName: "فروشگاه پلاسکو",
-  ownerName: "مسعود فقیهی",
   industry: "فروشگاه لوازم پلاستیکی، آشپزخانه و جهیزیه (پلاسکو)",
   city: "شیراز",
   targetMarket: "local",
@@ -291,7 +290,7 @@ export function generateAssessmentReport(input: AssessmentInput): AssessmentRepo
       businessSummary: {
         ...SAMPLE_PLASCO_REPORT.businessSummary,
         name: cleanName,
-        ownerOrManager: input.ownerName?.trim() || "مسعود فقیهی",
+        ownerOrManager: undefined,
         instagramHandle: input.instagramHandle?.trim() || "Plascopedar",
       },
     };
@@ -765,7 +764,7 @@ export function generateAssessmentReport(input: AssessmentInput): AssessmentRepo
     archetypeTitle,
     businessSummary: {
       name: cleanName,
-      ownerOrManager: input.ownerName?.trim(),
+      ownerOrManager: undefined,
       industry: cleanIndustry,
       city: cleanCity,
       yearsLabel: getYearsLabel(input.yearsInBusiness),

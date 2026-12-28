@@ -137,7 +137,7 @@ export default function ReportDashboard({
 
                 <h1 className="mt-1.5 text-2xl font-bold text-[#0E1629] sm:text-3xl">
                   {report.businessSummary.name}
-                  {report.businessSummary.ownerOrManager && (
+                  {report.isSampleDemo && report.businessSummary.ownerOrManager && (
                     <span className="mr-2 text-lg font-medium text-[#757575]">
                       (مدیریت: {report.businessSummary.ownerOrManager})
                     </span>
@@ -421,7 +421,7 @@ export default function ReportDashboard({
                         type="text"
                         value={fullName}
                         onChange={(e) => setFullName(e.target.value)}
-                        placeholder="مثلاً: مسعود فقیهی"
+                        placeholder="مثلاً: علی محمدی"
                         className="manafard-input w-full px-4 py-3 text-[15px] text-black placeholder:text-[#7A7A7A]"
                       />
                     </div>
