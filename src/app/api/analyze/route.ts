@@ -225,6 +225,11 @@ function mapInputLabels(input: AssessmentInput) {
     none: "هیچ هزینه‌ای نکرده‌ایم",
     other: input.adsOther?.trim() ? `سایر (${input.adsOther.trim()})` : "سایر",
   };
+  const aiVisibilityMap: Record<AssessmentInput["aiVisibility"], string> = {
+    yes_recommended: "بله، هوش مصنوعی ما را می‌شناسد و معرفی می‌کند",
+    partial: "کم و ناقص می‌شناسد",
+    no_or_unknown: "خیر / امتحان نکرده‌ام",
+  };
   const discoveryMap: Record<string, string> = {
     reputation: "اعتبار محلی و معرفی مشتریان قبلی",
     passersby: "مراجعه حضوری و رهگذرها",
@@ -301,6 +306,7 @@ function mapInputLabels(input: AssessmentInput) {
     social: formatRanked(input.socialChannels, socialMap),
     socialActivity: socialActivityLabel,
     ads: formatRanked(input.adsExperiences, adsMap),
+    aiVisibility: aiVisibilityMap[input.aiVisibility] || "خیر / امتحان نکرده‌ام",
     challenges: formatRanked(input.mainChallenges || [], challengeMap),
     acqConv: acqConvMap[input.acquisitionVsConversion] || "وارد نشده",
     followup: followupMap[input.customerFollowup] || "وارد نشده",
@@ -376,7 +382,8 @@ export async function POST(request: Request) {
     { "id": "seo", "label": "حضور در گوگل (SEO)", "level": "green|yellow|red", "statusText": "بسیار قوی|متوسط|نیاز به اقدام", "note": "توضیح کوتاه اختصاصی" },
     { "id": "website", "label": "وب‌سایت", "level": "green|yellow|red", "statusText": "بسیار قوی|متوسط|نیاز به اقدام", "note": "توضیح کوتاه اختصاصی" },
     { "id": "instagram", "label": "شبکه‌های اجتماعی", "level": "green|yellow|red", "statusText": "بسیار قوی|متوسط|نیاز به اقدام", "note": "توضیح کوتاه اختصاصی" },
-    { "id": "ads", "label": "تبلیغات دیجیتال", "level": "green|yellow|red", "statusText": "بسیار قوی|متوسط|نیاز به اقدام", "note": "توضیح کوتاه اختصاصی" }
+    { "id": "ads", "label": "تبلیغات دیجیتال", "level": "green|yellow|red", "statusText": "بسیار قوی|متوسط|نیاز به اقدام", "note": "توضیح کوتاه اختصاصی" },
+    { "id": "ai_visibility", "label": "شناخت توسط هوش مصنوعی (GEO)", "level": "green|yellow|red", "statusText": "بسیار قوی|متوسط|نیاز به اقدام", "note": "توضیح کوتاه اختصاصی درباره دیده شدن در ChatGPT و Gemini" }
   ],
   "phase1Recommendation": {
     "badge": "عنوان کوتاه استراتژی فاز اول متناسب با تیم",
@@ -469,6 +476,7 @@ export async function POST(request: Request) {
 - وضعیت شبکه‌های اجتماعی: ${labels.social}
 - سطح فعالیت در شبکه‌های اجتماعی: ${labels.socialActivity}
 - تجربه تبلیغات دیجیتال: ${labels.ads}
+- شناخت کسب‌وکار توسط هوش مصنوعی (ChatGPT/Gemini): ${labels.aiVisibility}
 - بزرگ‌ترین چالش‌های فعلی (به ترتیب اولویت): ${labels.challenges}
 - گلوگاه اصلی (جذب در برابر تبدیل): ${labels.acqConv}
 - نحوه پیگیری مشتریان: ${labels.followup}
@@ -560,8 +568,13 @@ ${
       scoreBadge: parsed.scoreBadge || fallbackReport.scoreBadge,
       scoreSummary: parsed.scoreSummary || fallbackReport.scoreSummary,
       trafficLights:
-        Array.isArray(parsed.trafficLights) && parsed.trafficLights.length === 6
+        Array.isArray(parsed.trafficLights) && parsed.trafficLights.length === 7
           ? parsed.trafficLights
+          : Array.isArray(parsed.trafficLights) && parsed.trafficLights.length === 6
+          ? [
+              ...parsed.trafficLights,
+              fallbackReport.trafficLights[fallbackReport.trafficLights.length - 1],
+            ]
           : fallbackReport.trafficLights,
       phase1Recommendation:
         parsed.phase1Recommendation?.headline &&

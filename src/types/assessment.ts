@@ -6,6 +6,7 @@ export type CustomerType = "b2c" | "b2b" | "both";
 export type TargetMarket = "local" | "nationwide";
 
 export type WebsiteStatus = "none" | "old_no_traffic" | "active_pro";
+export type AiVisibilityStatus = "yes_recommended" | "partial" | "no_or_unknown";
 export type SocialChannel =
   | "instagram"
   | "whatsapp_business"
@@ -74,6 +75,7 @@ export interface AssessmentInput {
   /** Ordered by priority (max 3) */
   adsExperiences: AdsExperience[];
   adsOther?: string;
+  aiVisibility: AiVisibilityStatus;
 
   /** Step 3: Problem diagnosis */
   mainChallenges: MainChallenge[];

@@ -114,7 +114,7 @@ export default function AnalysisDonutChart({
             تحلیل تصویری و وضعیت زیرساخت دیجیتال در یک نگاه
           </h2>
           <p className="mt-1 text-xs text-[#757575] sm:text-sm">
-            نمای کلی و جزئیات چراغ‌راهنمایی ۶ شاخص کلیدی کسب‌وکار شما در مقایسه با استاندارد بازار
+            نمای کلی و جزئیات چراغ‌راهنمایی {total.toLocaleString("fa-IR")} شاخص کلیدی کسب‌وکار شما در مقایسه با استاندارد بازار
           </p>
         </div>
         <span className="rounded-full bg-[#E0F0FF] px-3.5 py-1.5 text-xs font-bold text-[#114DD4]">

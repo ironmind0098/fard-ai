@@ -29,6 +29,7 @@ const INITIAL_INPUT: AssessmentInput = {
   socialOther: "",
   adsExperiences: ["none"],
   adsOther: "",
+  aiVisibility: "no_or_unknown",
   mainChallenges: ["low_leads"],
   challengeOther: "",
   acquisitionVsConversion: "acquisition",

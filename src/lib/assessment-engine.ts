@@ -21,6 +21,7 @@ export const DEMO_PLASCO_INPUT: AssessmentInput = {
   socialChannels: ["instagram", "whatsapp_business"],
   socialActivityLevel: "semi_active",
   adsExperiences: ["none"],
+  aiVisibility: "no_or_unknown",
   mainChallenges: ["low_leads", "repetitive_tasks"],
   acquisitionVsConversion: "acquisition",
   customerFollowup: "manual",
@@ -127,6 +128,13 @@ export const SAMPLE_PLASCO_REPORT: AssessmentReport = {
       level: "red",
       statusText: "نیاز به اقدام",
       note: "عدم استفاده هدفمند از کمپین‌های جستجوی محلی و تبلیغات هدفمند",
+    },
+    {
+      id: "ai_visibility",
+      label: "شناخت توسط هوش مصنوعی (GEO)",
+      level: "red",
+      statusText: "نیاز به اقدام",
+      note: "عدم حضور ساختاریافته در وب باعث می‌شود مدل‌های هوش مصنوعی (ChatGPT/Gemini) هنگام پیشنهاد بهترین پلاسکو در شیراز، نام شما را نیاورند",
     },
   ],
   phase1Recommendation: {
@@ -336,6 +344,9 @@ export function generateAssessmentReport(input: AssessmentInput): AssessmentRepo
     score += 4;
   }
 
+  if (input.aiVisibility === "yes_recommended") score += 6;
+  else if (input.aiVisibility === "partial") score += 3;
+
   if (input.teamSize === "above10") score += 3;
   score = Math.min(95, Math.max(18, score));
 
@@ -388,6 +399,13 @@ export function generateAssessmentReport(input: AssessmentInput): AssessmentRepo
     : hasAnyAds
     ? "yellow"
     : "red";
+
+  const aiVisibilityLevel: TrafficLightLevel =
+    input.aiVisibility === "yes_recommended"
+      ? "green"
+      : input.aiVisibility === "partial"
+      ? "yellow"
+      : "red";
 
   const trafficLights: TrafficLightItem[] = [
     {
@@ -472,6 +490,23 @@ export function generateAssessmentReport(input: AssessmentInput): AssessmentRepo
           : adsLevel === "yellow"
           ? "تجربه تبلیغات اینستاگرامی وجود دارد؛ ادغام با جستجوی گوگل بازدهی را چند برابر می‌کند"
           : "آشنایی با تبلیغات جستجو؛ آماده بهینه‌سازی نرخ بازگشت سرمایه (ROAS)",
+    },
+    {
+      id: "ai_visibility",
+      label: "شناخت توسط هوش مصنوعی (GEO)",
+      level: aiVisibilityLevel,
+      statusText:
+        aiVisibilityLevel === "green"
+          ? "بسیار قوی"
+          : aiVisibilityLevel === "yellow"
+          ? "متوسط"
+          : "نیاز به اقدام",
+      note:
+        aiVisibilityLevel === "green"
+          ? `برند ${cleanName} توسط ابزارهای هوش مصنوعی شناخته و پیشنهاد می‌شود؛ مزیت رقابتی مهم برای جذب لیدهای جدید`
+          : aiVisibilityLevel === "yellow"
+          ? "اطلاعات پراکنده‌ای در وب وجود دارد؛ با تولید محتوای ساختاریافته و نظرات گوگل، معرفی شما در ChatGPT و Gemini تقویت می‌شود"
+          : `در پاسخ‌های هوش مصنوعی (ChatGPT و Gemini) برای «${cleanIndustry} در ${cleanCity}» هنوز حضور ندارید؛ فرصت طلایی پیشی گرفتن از رقبا`,
     },
   ];
 

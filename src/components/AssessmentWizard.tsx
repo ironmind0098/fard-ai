@@ -659,6 +659,50 @@ export default function AssessmentWizard({
                 otherPlaceholder="نوع تبلیغات دیگری که انجام داده‌اید را بنویسید..."
                 columns={3}
               />
+
+              <div>
+                <label className="mb-3 block text-sm font-bold text-[#0E1629]">
+                  ۴. آیا هوش مصنوعی (ChatGPT، Gemini و...) کسب‌وکار شما را می‌شناسد؟
+                </label>
+                <div className="grid gap-3 sm:grid-cols-3">
+                  {[
+                    {
+                      value: "yes_recommended",
+                      title: "بله، ما را می‌شناسد و معرفی می‌کند",
+                      desc: "در پاسخ هوش مصنوعی نام و اطلاعات ما می‌آید",
+                    },
+                    {
+                      value: "partial",
+                      title: "کم و ناقص می‌شناسد",
+                      desc: "گاهی اشاره می‌شود ولی اطلاعات کامل نیست",
+                    },
+                    {
+                      value: "no_or_unknown",
+                      title: "خیر / امتحان نکرده‌ام",
+                      desc: "در پاسخ‌های هوش مصنوعی حضور نداریم",
+                    },
+                  ].map((opt) => (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      onClick={() =>
+                        updateField(
+                          "aiVisibility",
+                          opt.value as AssessmentInput["aiVisibility"]
+                        )
+                      }
+                      className={`flex flex-col items-start rounded-2xl p-4 text-right transition-all cursor-pointer ${
+                        form.aiVisibility === opt.value
+                          ? "bg-[#E0F0FF]/70 ring-2 ring-[#114DD4]"
+                          : "bg-[#F5F5F5] hover:bg-[#EBEBEB]/80"
+                      }`}
+                    >
+                      <span className="text-sm font-bold text-[#0E1629]">{opt.title}</span>
+                      <span className="mt-1 text-xs leading-5 text-[#757575]">{opt.desc}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
             </div>
           )}
 
