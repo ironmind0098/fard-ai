@@ -7,7 +7,9 @@ import LandingView from "@/components/LandingView";
 import AssessmentWizard from "@/components/AssessmentWizard";
 import ReportDashboard from "@/components/ReportDashboard";
 import { ManafardLogo } from "@/components/ManafardBrand";
-import { AssessmentInput, AssessmentReport } from "@/types/assessment";
+import { AssessmentInput, AssessmentReport, LeadInfo } from "@/types/assessment";
+import { StoredLead } from "@/types/lead";
+import { saveLocalLead } from "@/lib/lead-storage";
 import {
   generateAssessmentReport,
   SAMPLE_PLASCO_REPORT,
@@ -128,6 +130,50 @@ export default function HomePage() {
     scrollTop();
   };
 
+  const handleLeadCaptured = async (lead: LeadInfo) => {
+    if (!activeReport) return;
+
+    const record: StoredLead = {
+      id: `lead_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+      createdAt: new Date().toISOString(),
+      status: "new",
+      notes: "",
+      fullName: lead.fullName,
+      mobile: lead.mobile,
+      socialOrWhatsapp: lead.socialOrWhatsapp,
+      businessName: activeReport.businessSummary.name,
+      industry: activeReport.businessSummary.industry,
+      city: activeReport.businessSummary.city,
+      yearsLabel: activeReport.businessSummary.yearsLabel,
+      teamLabel: activeReport.businessSummary.teamLabel,
+      monthlyProfit: activeReport.businessSummary.monthlyProfit,
+      websiteLabel: activeReport.businessSummary.websiteLabel,
+      websiteUrl: activeReport.businessSummary.websiteUrl,
+      instagramHandle: activeReport.businessSummary.instagramHandle,
+      score: activeReport.score,
+      scoreBadge: activeReport.scoreBadge,
+      archetypeTitle: activeReport.archetypeTitle,
+      analysisSource,
+      phase1Headline: activeReport.phase1Recommendation.headline,
+      topChallenges: wizardInput.mainChallenges,
+      topGoals: wizardInput.primaryGoals,
+    };
+
+    // Always persist locally as immediate backup
+    saveLocalLead(record);
+
+    // Persist to server API (/api/leads)
+    try {
+      await fetch("/api/leads", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(record),
+      });
+    } catch {
+      // Local backup already saved
+    }
+  };
+
   return (
     <div className="flex min-h-screen flex-col bg-[#EBEBEB]">
       <Header
@@ -183,6 +229,7 @@ export default function HomePage() {
           analysisSource={analysisSource}
           onEditAnswers={handleEditAnswers}
           onStartNewAssessment={handleStartFreshAssessment}
+          onUnlockSuccess={handleLeadCaptured}
         />
       )}
 

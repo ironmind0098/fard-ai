@@ -300,7 +300,7 @@ export function generateAssessmentReport(input: AssessmentInput): AssessmentRepo
         ...SAMPLE_PLASCO_REPORT.businessSummary,
         name: cleanName,
         ownerOrManager: undefined,
-        instagramHandle: input.instagramHandle?.trim() || "Plascopedar",
+        instagramHandle: input.instagramHandle?.trim() || undefined,
       },
     };
   }
@@ -808,7 +808,7 @@ export function generateAssessmentReport(input: AssessmentInput): AssessmentRepo
       monthlyProfit: input.monthlyProfit,
       hasWebsite,
       websiteUrl: websiteAnalysis?.url,
-      instagramHandle: input.instagramHandle?.trim(),
+      instagramHandle: input.instagramHandle?.trim() || undefined,
       websiteLabel: getWebsiteLabel(input.websiteStatus),
     },
     score,

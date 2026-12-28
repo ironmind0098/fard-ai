@@ -42,3 +42,6 @@ next-env.d.ts
 
 # screen recordings
 *.mp4
+
+# local lead storage
+data/
