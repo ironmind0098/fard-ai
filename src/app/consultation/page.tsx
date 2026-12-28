@@ -46,7 +46,7 @@ function ConsultationContent() {
             className="inline-flex items-center gap-1.5 rounded-xl bg-[#F5F5F5] px-4 py-2 text-xs font-bold text-[#292929] transition-colors hover:bg-[#E0F0FF] hover:text-[#114DD4]"
           >
             <ArrowRight className="h-4 w-4" />
-            <span>بازگشت به سامانه fardAi</span>
+            <span>بازگشت به سامانه فرداسکن (FardScan)</span>
           </Link>
         </div>
       </header>
@@ -57,7 +57,7 @@ function ConsultationContent() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E0F0FF] px-3.5 py-1.5 text-xs font-bold text-[#114DD4]">
               <Sparkles className="h-3.5 w-3.5 text-[#E50062]" />
-              <span>جلسه اختصاصی با مدیر سئو و استراتژیست ارشد مانافرد</span>
+              <span>جلسه اختصاصی با تیم استراتژی و رشد مانافرد</span>
             </span>
 
             {businessName && (
@@ -74,8 +74,8 @@ function ConsultationContent() {
           </h1>
           <p className="mt-3 text-sm leading-7 text-[#525252] sm:text-base">
             در این جلسه ۱ ساعته و کاملاً اختصاصی، گزارش{" "}
-            <strong className="font-bold text-[#0E1629]">fardAi</strong> کسب‌وکار شما به
-            صورت عمیق توسط مدیر سئو بررسی می‌شود و برنامه اجرایی دقیق ۶ ماهه، اولویت‌های
+            <strong className="font-bold text-[#0E1629]">فرداسکن (FardScan)</strong> کسب‌وکار شما به
+            صورت عمیق توسط تیم استراتژی مانافرد بررسی می‌شود و برنامه اجرایی دقیق ۶ ماهه، اولویت‌های
             سرمایه‌گذاری و مسیر هوشمندسازی متناسب با تیم و بودجه شما تدوین می‌گردد.
           </p>
 
@@ -100,7 +100,7 @@ function ConsultationContent() {
                 <span>برگزارکننده جلسه</span>
               </div>
               <div className="mt-1.5 text-lg font-extrabold text-[#0E1629]">
-                مدیر سئو مانافرد
+                تیم استراتژی مانافرد
               </div>
               <p className="mt-0.5 text-[11px] text-[#757575]">
                 بررسی زنده رقبا، گوگل و قیف فروش
@@ -116,7 +116,7 @@ function ConsultationContent() {
                 ۵,۰۰۰,۰۰۰ تومان
               </div>
               <p className="mt-0.5 text-[11px] text-blue-100/80">
-                پرداخت امن از طریق درگاه معرفی‌شده مدیر سئو
+                پرداخت امن از طریق درگاه بانکی مستقیم
               </p>
             </div>
           </div>
@@ -158,7 +158,7 @@ function ConsultationContent() {
               <ul className="mt-4 space-y-2.5 text-xs leading-6 text-[#292929] sm:text-sm">
                 <li className="flex items-start gap-2">
                   <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#114DD4]" />
-                  <span>بلافاصله پس از تکمیل پرداخت، هماهنگی زمان دقیق جلسه توسط مدیر سئو انجام می‌شود.</span>
+                  <span>بلافاصله پس از تکمیل پرداخت، هماهنگی زمان دقیق جلسه توسط تیم پشتیبانی انجام می‌شود.</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#114DD4]" />
@@ -178,7 +178,7 @@ function ConsultationContent() {
               برای نهایی کردن رزرو جلسه ۱ ساعته، از طریق درگاه پرداخت اقدام کنید
             </p>
             <p className="mt-1 text-xs text-[#525252]">
-              لینک درگاه پرداخت مستقیم توسط مدیر سئو مانافرد متصل و تایید شده است.
+              پرداخت از طریق درگاه بانکی امن و مستقیم انجام می‌شود.
             </p>
 
             <div className="mt-5 flex flex-col items-center justify-center gap-3 sm:flex-row">
@@ -199,7 +199,7 @@ function ConsultationContent() {
                 <code dir="ltr" className="rounded bg-[#F5F5F5] px-1.5 py-0.5 text-[#114DD4]">
                   NEXT_PUBLIC_CONSULTATION_PAYMENT_URL
                 </code>{" "}
-                توسط مدیر سئو متصل می‌شود. پس از قرار دادن لینک درگاه در تنظیمات سرور (Vercel /
+                تنظیم می‌شود. پس از قرار دادن لینک درگاه در تنظیمات سرور (Vercel /
                 .env.local)، این دکمه مستقیماً کاربر را به صفحه پرداخت هدایت می‌کند.
               </div>
             )}
@@ -211,7 +211,7 @@ function ConsultationContent() {
         <div className="mx-auto flex max-w-5xl flex-col items-center justify-between gap-4 px-4 text-xs sm:flex-row sm:px-6">
           <ManafardLogo inverted />
           <p className="text-blue-100/90">
-            شهر هوشمند فرد — مشاوره تخصصی رشد دیجیتال با مدیریت سئو مانافرد
+            فرداسکن (FardScan) — مشاوره تخصصی رشد دیجیتال کسب‌وکار
           </p>
         </div>
       </footer>

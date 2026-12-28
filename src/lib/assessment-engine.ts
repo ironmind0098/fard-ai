@@ -79,6 +79,7 @@ export const SAMPLE_PLASCO_REPORT: AssessmentReport = {
     yearsLabel: "۲۷ سال سابقه فیزیکی",
     teamLabel: "تیم ۳ نفره",
     monthlyProfit: "200to500",
+    hasWebsite: false,
     instagramHandle: "Plascopedar",
     websiteLabel: "بدون وب‌سایت",
   },
@@ -510,19 +511,19 @@ export function generateAssessmentReport(input: AssessmentInput): AssessmentRepo
     },
   ];
 
+  const hasWebsite =
+    input.websiteStatus !== "none" || Boolean(input.websiteUrl?.trim());
+
   // Archetype & Phase-1 Recommendation Engine
   const isTraditionalHighTrust =
     (input.yearsInBusiness === "5to15" || input.yearsInBusiness === "above15") &&
     input.teamSize === "1to3" &&
-    input.websiteStatus === "none" &&
+    !hasWebsite &&
     (input.customerType === "b2c" || input.customerType === "both");
 
-  const isInstagramHeavyNoSite =
-    hasActiveInstagram && input.websiteStatus !== "active_pro";
+  const isInstagramHeavyNoSite = hasActiveInstagram && !hasWebsite;
 
-  const isExistingSiteOverhaul =
-    input.websiteStatus === "old_no_traffic" ||
-    (input.websiteStatus === "active_pro" && !hasGoogleAdsOrSeo);
+  const isExistingSiteOverhaul = hasWebsite;
 
   let archetypeTitle = "کسب‌وکار آماده رشد ساختاریافته دیجیتال";
   let phase1Recommendation: AssessmentReport["phase1Recommendation"];
@@ -688,9 +689,9 @@ export function generateAssessmentReport(input: AssessmentInput): AssessmentRepo
       focus: "آماده‌سازی ویترین دیجیتال متناسب با ظرفیت تیم",
       actions: [
         `ثبت و بهینه‌سازی پروفایل ${cleanName} در گوگل مپ و نقشه‌های بومی برای پوشش جستجوهای ${cleanCity}`,
-        input.websiteStatus === "none"
+        !hasWebsite
           ? "طراحی وب‌سایت چابک کاتالوگ‌محور با تاکید بر سوابق، مجوزها و داستان برند"
-          : "بهینه‌سازی سرعت، نمایش موبایل و صفحات کلیدی وب‌سایت فعلی",
+          : "بهینه‌سازی سرعت، نمایش موبایل، سئوی داخلی و مسیر تبدیل لید در وب‌سایت فعلی شما",
         "ساخت دسته‌بندی‌های کاربردی بر اساس نیاز واقعی مشتری به جای دسته‌بندی خشک",
       ],
     },
@@ -805,6 +806,7 @@ export function generateAssessmentReport(input: AssessmentInput): AssessmentRepo
       yearsLabel: getYearsLabel(input.yearsInBusiness),
       teamLabel: getTeamLabel(input.teamSize),
       monthlyProfit: input.monthlyProfit,
+      hasWebsite,
       websiteUrl: websiteAnalysis?.url,
       instagramHandle: input.instagramHandle?.trim(),
       websiteLabel: getWebsiteLabel(input.websiteStatus),

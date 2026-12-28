@@ -751,8 +751,9 @@ export default function ReportDashboard({
                 </div>
               </div>
 
-              {/* Profit-Segmented CTA: Businesses with monthly profit under 200M Toman */}
-              {report.businessSummary.monthlyProfit === "under200" && (
+              {/* Profit-Segmented CTA: ONLY for businesses under 200M Toman who do NOT already have a website */}
+              {report.businessSummary.monthlyProfit === "under200" &&
+                !report.businessSummary.hasWebsite && (
                 <div className="flex flex-col items-start justify-between gap-5 rounded-[24px] border-2 border-[#114DD4]/20 bg-gradient-to-l from-[#E0F0FF]/80 via-white to-white p-6 shadow-[0_8px_30px_rgba(17,77,212,0.08)] sm:flex-row sm:items-center sm:p-8">
                   <div className="flex items-start gap-4">
                     <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#114DD4] text-white shadow-md shadow-[#114DD4]/25">
@@ -792,7 +793,7 @@ export default function ReportDashboard({
                     <span>مشاوره تخصصی ۱ ساعته • ۵ میلیون تومان</span>
                   </span>
                   <h3 className="mt-3 text-lg font-bold sm:text-xl">
-                    نیاز به مشاوره تخصصی کسب‌وکار با مدیر سئو مانافرد دارید؟
+                    نیاز به مشاوره تخصصی کسب‌وکار با تیم استراتژی مانافرد دارید؟
                   </h3>
                   <p className="mt-1.5 text-xs leading-6 text-slate-300 sm:text-sm">
                     در یک جلسه ۱ ساعته اختصاصی برای {report.businessSummary.name}، نقشه

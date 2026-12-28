@@ -197,7 +197,7 @@ export default function HomePage() {
             </p>
           </div>
           <div className="text-xs text-blue-100/90 md:text-left">
-            <p className="font-bold text-white">شهر هوشمند فرد — با قدرت ایجنت fardAi</p>
+            <p className="font-bold text-white">فرداسکن (FardScan) — با قدرت ایجنت fardAi</p>
             <p className="mt-1">طراحی‌شده با رویکرد ارزش‌محور (Value-First)</p>
           </div>
         </div>

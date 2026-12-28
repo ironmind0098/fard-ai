@@ -169,6 +169,7 @@ export interface AssessmentReport {
     yearsLabel: string;
     teamLabel: string;
     monthlyProfit?: MonthlyProfitRange;
+    hasWebsite?: boolean;
     websiteUrl?: string;
     instagramHandle?: string;
     websiteLabel: string;

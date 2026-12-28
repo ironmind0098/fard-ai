@@ -29,17 +29,17 @@ export function ManafardLogo({ inverted = false }: { inverted?: boolean }) {
       <div className="text-right">
         <div className="flex items-center gap-2">
           <span className={`text-base font-bold tracking-tight sm:text-lg ${textColor}`}>
-            شهر هوشمند فرد
+            فرداسکن
           </span>
           <span
             dir="ltr"
             className="rounded-md bg-[#E50062] px-2 py-0.5 text-[11px] font-bold tracking-wide text-white"
           >
-            fardAi
+            FardScan
           </span>
         </div>
         <p className={`hidden text-[11px] sm:block ${subColor}`}>
-          دستیار هوشمند رشد دیجیتال کسب‌وکار
+          ارزیابی هوشمند رشد دیجیتال با fardAi
         </p>
       </div>
     </div>

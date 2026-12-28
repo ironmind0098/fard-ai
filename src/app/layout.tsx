@@ -35,9 +35,9 @@ const yekanBakh = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "شهر هوشمند فرد | fardAi",
+  title: "FardScan | فرداسکن",
   description:
-    "شهر هوشمند فرد — ارزیابی هوشمند رشد دیجیتال کسب‌وکار با ایجنت fardAi و دریافت نقشه راه ۶ ماهه اختصاصی سئو، حضور محلی و توسعه فروش آنلاین.",
+    "فرداسکن (FardScan) — سامانه ارزیابی هوشمند رشد دیجیتال کسب‌وکار با ایجنت fardAi و دریافت نقشه راه ۶ ماهه اختصاصی سئو، حضور محلی و هوشمندسازی.",
 };
 
 export default function RootLayout({
