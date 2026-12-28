@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import {
+  ArrowDown,
   ArrowLeft,
   Bot,
   CalendarRange,
@@ -358,9 +359,42 @@ export default function ReportDashboard({
         </section>
 
         {/* LAYER 2: LEAD CAPTURE GATE OR UNLOCKED FULL REPORT */}
-        <section className="mt-10">
+        <section className="mt-6">
           {!isUnlocked ? (
-            <div className="relative overflow-hidden rounded-[24px] bg-white shadow-[0_8px_30px_rgba(0,0,0,0.07)]">
+            <div className="space-y-6">
+              {/* Compact Bridge Banner Explaining Why to Fill the Unlock Form */}
+              <div className="flex flex-col items-start justify-between gap-4 rounded-[24px] border border-[#114DD4]/15 bg-gradient-to-l from-[#E0F0FF]/80 via-white to-white p-5 shadow-[0_6px_24px_rgba(17,77,212,0.06)] sm:flex-row sm:items-center sm:p-6">
+                <div className="space-y-1.5">
+                  <div className="inline-flex items-center gap-1.5 rounded-full bg-[#E50062]/10 px-3 py-0.5 text-[11px] font-bold text-[#E50062]">
+                    <Sparkles className="h-3.5 w-3.5" />
+                    <span>این فقط ۳۰٪ تحلیل فرداسکن بود!</span>
+                  </div>
+                  <h3 className="text-base font-bold text-[#0E1629] sm:text-lg">
+                    چرا برای دیدن ادامه گزارش شماره تماس می‌گیریم؟
+                  </h3>
+                  <p className="max-w-3xl text-xs leading-6 text-[#525252] sm:text-sm">
+                    تا اینجا تصویر اولیه کسب‌وکارتان را بدون هیچ اطلاعاتی دیدید. بخش بعدی شامل{" "}
+                    <strong className="font-bold text-[#0E1629]">
+                      تحلیل رقبا، شکاف کلمات کلیدی، نقشه راه ۶ ماهه و ایده‌های هوشمندسازی
+                    </strong>{" "}
+                    است که صرفاً برای صاحبان واقعی کسب‌وکار باز می‌شود تا نسخه کامل برایتان
+                    ذخیره شود — <strong className="text-[#008A52]">کاملاً رایگان و بدون تماس تبلیغاتی مزاحم.</strong>
+                  </p>
+                </div>
+
+                <a
+                  href="#unlock-report-form"
+                  className="manafard-cta inline-flex shrink-0 items-center gap-2 rounded-2xl px-5 py-3 text-xs font-bold text-white sm:text-sm"
+                >
+                  <span>بازگشایی رایگان گزارش</span>
+                  <ArrowDown className="h-4 w-4" />
+                </a>
+              </div>
+
+              <div
+                id="unlock-report-form"
+                className="relative overflow-hidden rounded-[24px] bg-white shadow-[0_8px_30px_rgba(0,0,0,0.07)]"
+              >
               {/* Blurred Preview Background */}
               <div
                 aria-hidden="true"
@@ -471,6 +505,7 @@ export default function ReportDashboard({
                   </form>
                 </div>
               </div>
+            </div>
             </div>
           ) : (
             <div className="animate-fade-in space-y-8">
