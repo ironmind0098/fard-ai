@@ -107,11 +107,19 @@ const ADS_OPTIONS: RankedOption<AdsExperience>[] = [
 const CHALLENGE_OPTIONS: RankedOption<MainChallenge>[] = [
   {
     value: "low_leads",
-    title: "کمبود مشتری جدید و دیده نشدن در بازار",
+    title: "کمبود لید جدید و دیده نشدن در بازار",
   },
   {
     value: "poor_followup",
-    title: "پیگیری نشدن مشتریان و از دست رفتن فروش",
+    title: "پیگیری نشدن لیدها و از دست رفتن فروش",
+  },
+  {
+    value: "branding",
+    title: "ضعف در برندینگ، هویت بصری و تمایز از رقبا",
+  },
+  {
+    value: "product",
+    title: "چالش در معرفی، تنوع یا قیمت‌گذاری محصول / خدمات",
   },
   {
     value: "repetitive_tasks",
@@ -134,7 +142,7 @@ const CHALLENGE_OPTIONS: RankedOption<MainChallenge>[] = [
 const DISCOVERY_OPTIONS: RankedOption<DiscoveryChannel>[] = [
   {
     value: "reputation",
-    title: "اعتبار محلی و معرفی مشتریان قبلی",
+    title: "اعتبار محلی و معرفی افراد قبلی",
   },
   {
     value: "passersby",
@@ -157,7 +165,7 @@ const DISCOVERY_OPTIONS: RankedOption<DiscoveryChannel>[] = [
 const GOAL_OPTIONS: RankedOption<PrimaryGoal>[] = [
   {
     value: "local_customers",
-    title: "جذب مشتری بیشتر در شهر خودمان",
+    title: "جذب لید بیشتر در شهر خودمان",
   },
   {
     value: "new_markets",
@@ -510,7 +518,7 @@ export default function AssessmentWizard({
 
                 <div>
                   <label className="mb-2 block text-[13px] font-bold text-[#0E1629]">
-                    نوع مشتریان
+                    نوع لیدها
                   </label>
                   <div className="grid grid-cols-3 gap-2">
                     {[
@@ -556,7 +564,7 @@ export default function AssessmentWizard({
                     {
                       value: "old_no_traffic",
                       title: "داریم ولی قدیمی و بدون ورودی",
-                      desc: "سایت هست اما مشتری از آن نمی‌آید",
+                      desc: "سایت هست اما لید از آن نمی‌آید",
                     },
                     {
                       value: "active_pro",
@@ -672,13 +680,13 @@ export default function AssessmentWizard({
 
               <div>
                 <label className="mb-3 block text-sm font-bold text-[#0E1629]">
-                  ۲. در جذب مشتری مشکل دارید یا تبدیل مشتری به خریدار؟
+                  ۲. در جذب لید مشکل دارید یا تبدیل لید به خریدار؟
                 </label>
                 <div className="grid gap-3 sm:grid-cols-2">
                   {[
                     {
                       value: "acquisition",
-                      title: "بیشتر در جذب مشتری جدید",
+                      title: "بیشتر در جذب لید جدید",
                       desc: "ورودی و تعداد مراجعین کم است",
                     },
                     {
@@ -721,7 +729,7 @@ export default function AssessmentWizard({
 
               <div>
                 <label className="mb-3 block text-sm font-bold text-[#0E1629]">
-                  ۳. پیگیری مشتریان چگونه انجام می‌شود؟
+                  ۳. پیگیری لیدها چگونه انجام می‌شود؟
                 </label>
                 <div className="grid gap-3 sm:grid-cols-2">
                   {[
@@ -854,7 +862,7 @@ export default function AssessmentWizard({
           {step === 4 && (
             <div className="space-y-8">
               <RankedMultiSelect
-                label="۱. مشتریان در حال حاضر چگونه شما را پیدا می‌کنند؟"
+                label="۱. افراد در حال حاضر چگونه شما را پیدا می‌کنند؟"
                 options={DISCOVERY_OPTIONS}
                 selected={form.discoveryChannels}
                 onChange={(next) => updateField("discoveryChannels", next)}
@@ -862,13 +870,13 @@ export default function AssessmentWizard({
                 otherValue="other"
                 otherText={form.discoveryOther || ""}
                 onOtherTextChange={(txt) => updateField("discoveryOther", txt)}
-                otherPlaceholder="روش دیگری که مشتریان شما را پیدا می‌کنند بنویسید..."
+                otherPlaceholder="روش دیگری که افراد شما را پیدا می‌کنند بنویسید..."
                 columns={2}
               />
 
               <div>
                 <label className="mb-3 block text-sm font-bold text-[#0E1629]">
-                  ۲. آیا تا به حال مشتریان سراغ وب‌سایت یا سفارش آنلاین شما را گرفته‌اند؟
+                  ۲. آیا تا به حال لیدها سراغ وب‌سایت یا سفارش آنلاین شما را گرفته‌اند؟
                 </label>
                 <div className="grid gap-3 sm:grid-cols-3">
                   {[
@@ -916,9 +924,23 @@ export default function AssessmentWizard({
           {step === 5 && (
             <div className="space-y-6">
               <div className="rounded-2xl bg-[#E0F0FF]/60 p-4 text-sm text-[#0E1629]">
-                <span className="font-bold text-[#114DD4]">کاملاً اختیاری:</span> اگر آیدی
-                اینستاگرام یا نام رقبای خود را وارد کنید، گزارش دقیق‌تر می‌شود. در غیر این
-                صورت می‌توانید مستقیماً دکمه «مشاهده نتیجه ارزیابی» یا «عبور» را بزنید.
+                <span className="font-bold text-[#114DD4]">کاملاً اختیاری:</span> اگر آدرس
+                وب‌سایت، آیدی اینستاگرام یا نام رقبای خود را وارد کنید، وب‌سایت شما نیز
+                بررسی شده و تحلیل اختصاصی آن در گزارش نهایی نمایش داده می‌شود.
+              </div>
+
+              <div>
+                <label className="mb-2 block text-[13px] font-bold text-[#0E1629]">
+                  آدرس وب‌سایت فعلی (اختیاری — برای تحلیل در گزارش نهایی)
+                </label>
+                <input
+                  type="url"
+                  dir="ltr"
+                  value={form.websiteUrl || ""}
+                  onChange={(e) => updateField("websiteUrl", e.target.value)}
+                  placeholder="https://example.com"
+                  className="manafard-input w-full px-4 py-3 text-left text-[15px] text-black placeholder:text-[#7A7A7A]"
+                />
               </div>
 
               <div>

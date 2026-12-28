@@ -733,11 +733,35 @@ export function generateAssessmentReport(input: AssessmentInput): AssessmentRepo
     },
   ];
 
+  const cleanWebsiteUrl = input.websiteUrl?.trim();
+  const websiteAnalysis: AssessmentReport["websiteAnalysis"] = cleanWebsiteUrl
+    ? {
+        url: /^https?:\/\//i.test(cleanWebsiteUrl)
+          ? cleanWebsiteUrl
+          : `https://${cleanWebsiteUrl}`,
+        reachable: true,
+        summary: `وب‌سایت ${cleanWebsiteUrl} به عنوان پایگاه اصلی ${cleanName} ثبت شد؛ تمرکز کلیدی روی بهینه‌سازی سرعت موبایل، ساختار صفحات فرود و تبدیل بازدیدکننده به لید است.`,
+        strengths: [
+          "داشتن دامنه و پایگاه اختصاصی مستقل از الگوریتم شبکه‌های اجتماعی",
+          "آمادگی زیرساخت اولیه برای اتصال به کمپین‌های سئوی محلی و گوگل ادز",
+        ],
+        issues: [
+          "نیاز به بررسی دقیق عنوان‌ها (Title/H1) و توضیحات متا برای عبارات پولساز جستجو",
+          "ضرورت تقویت دکمه‌های دعوت به اقدام (CTA) و مسیر سریع تبدیل بازدیدکننده به لید",
+        ],
+        quickWins: [
+          "افزودن دکمه تماس و واتساپ شناور در نسخه موبایل برای جذب سریع‌تر لید",
+          "بهینه‌سازی عنوان صفحه اصلی با ترکیب نام شغل و شهر هدف",
+        ],
+      }
+    : undefined;
+
   return {
     isSampleDemo: false,
     keywordGap,
     opportunity,
     automationIdeas,
+    websiteAnalysis,
     archetypeTitle,
     businessSummary: {
       name: cleanName,
@@ -747,6 +771,7 @@ export function generateAssessmentReport(input: AssessmentInput): AssessmentRepo
       yearsLabel: getYearsLabel(input.yearsInBusiness),
       teamLabel: getTeamLabel(input.teamSize),
       monthlyProfit: input.monthlyProfit,
+      websiteUrl: websiteAnalysis?.url,
       instagramHandle: input.instagramHandle?.trim(),
       websiteLabel: getWebsiteLabel(input.websiteStatus),
     },

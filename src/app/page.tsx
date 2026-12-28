@@ -40,6 +40,7 @@ const INITIAL_INPUT: AssessmentInput = {
   websiteRequestFreq: "yes_sometimes",
   primaryGoals: ["local_customers"],
   goalOther: "",
+  websiteUrl: "",
   instagramHandle: "",
   competitors: "",
 };

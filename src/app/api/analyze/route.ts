@@ -1,6 +1,172 @@
 import { NextResponse } from "next/server";
-import { AssessmentInput, AssessmentReport } from "@/types/assessment";
+import {
+  AssessmentInput,
+  AssessmentReport,
+  WebsiteAnalysis,
+} from "@/types/assessment";
 import { generateAssessmentReport } from "@/lib/assessment-engine";
+
+interface WebsiteProbeResult {
+  url: string;
+  reachable: boolean;
+  statusCode?: number;
+  responseTimeMs?: number;
+  https: boolean;
+  title?: string;
+  metaDescription?: string;
+  hasViewport?: boolean;
+  h1Text?: string;
+  hasCanonical?: boolean;
+  error?: string;
+}
+
+function normalizePublicUrl(rawUrl: string): string | null {
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return null;
+  const candidate = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+  try {
+    const parsed = new URL(candidate);
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return null;
+    const host = parsed.hostname.toLowerCase();
+    if (
+      host === "localhost" ||
+      host === "127.0.0.1" ||
+      host === "::1" ||
+      host.startsWith("10.") ||
+      host.startsWith("192.168.") ||
+      /^172\.(1[6-9]|2\d|3[0-1])\./.test(host) ||
+      !host.includes(".")
+    ) {
+      return null;
+    }
+    return parsed.toString();
+  } catch {
+    return null;
+  }
+}
+
+async function inspectWebsite(rawUrl: string): Promise<WebsiteProbeResult | null> {
+  const normalized = normalizePublicUrl(rawUrl);
+  if (!normalized) return null;
+
+  const isHttps = normalized.startsWith("https://");
+  const startedAt = Date.now();
+  try {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 5000);
+    const res = await fetch(normalized, {
+      method: "GET",
+      redirect: "follow",
+      signal: controller.signal,
+      headers: {
+        "User-Agent": "Mozilla/5.0 (compatible; fardAi-SiteAuditor/1.0)",
+        Accept: "text/html,application/xhtml+xml",
+      },
+    });
+    clearTimeout(timeoutId);
+    const responseTimeMs = Date.now() - startedAt;
+    const html = (await res.text()).slice(0, 80000);
+
+    const titleMatch = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+    const metaDescMatch =
+      html.match(/<meta[^>]+name=["']description["'][^>]+content=["']([^"']*)["']/i) ||
+      html.match(/<meta[^>]+content=["']([^"']*)["'][^>]+name=["']description["']/i);
+    const h1Match = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i);
+    const hasViewport = /<meta[^>]+name=["']viewport["']/i.test(html);
+    const hasCanonical = /<link[^>]+rel=["']canonical["']/i.test(html);
+
+    const cleanText = (s?: string) =>
+      s ? s.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 160) : undefined;
+
+    return {
+      url: res.url || normalized,
+      reachable: res.ok,
+      statusCode: res.status,
+      responseTimeMs,
+      https: (res.url || normalized).startsWith("https://"),
+      title: cleanText(titleMatch?.[1]),
+      metaDescription: cleanText(metaDescMatch?.[1]),
+      hasViewport,
+      h1Text: cleanText(h1Match?.[1]),
+      hasCanonical,
+    };
+  } catch {
+    return {
+      url: normalized,
+      reachable: false,
+      https: isHttps,
+      error: "عدم پاسخ‌دهی در بازه زمانی استاندارد یا محدودیت دسترسی سرور سایت",
+    };
+  }
+}
+
+function buildFallbackWebsiteAnalysis(
+  probe: WebsiteProbeResult,
+  businessName: string,
+  city: string
+): WebsiteAnalysis {
+  if (!probe.reachable) {
+    return {
+      url: probe.url,
+      reachable: false,
+      summary: `در بررسی اولیه، وب‌سایت ${probe.url} در دسترس نبود یا پاسخ‌دهی کندی داشت؛ این موضوع مستقیماً باعث از دست رفتن لیدهای ورودی از گوگل می‌شود.`,
+      strengths: ["داشتن دامنه اختصاصی برای برند"],
+      issues: [
+        "عدم دسترسی پایدار یا زمان پاسخ‌دهی بالا هنگام باز شدن سایت",
+        "ریسک افت رتبه در گوگل و خروج سریع بازدیدکنندگان موبایل",
+      ],
+      quickWins: [
+        "بررسی وضعیت هاست، گواهی SSL (HTTPS) و خطاهای سرور با تیم فنی",
+        "فعال‌سازی CDN (مانند ابرآروان) برای پایداری و سرعت بارگذاری",
+      ],
+    };
+  }
+
+  const strengths: string[] = [];
+  const issues: string[] = [];
+  const quickWins: string[] = [];
+
+  if (probe.https) strengths.push("فعال بودن گواهی امنیتی SSL (HTTPS) برای اعتماد لیدها");
+  else issues.push("نبود HTTPS فعال که باعث نمایش هشدار ناامن در مرورگر می‌شود");
+
+  if (probe.hasViewport) strengths.push("تنظیم بودن تگ Viewport برای سازگاری اولیه با موبایل");
+  else issues.push("نبود تگ Viewport؛ نمایش سایت روی موبایل نیازمند بهینه‌سازی است");
+
+  if (probe.title) strengths.push(`وجود عنوان صفحه (Title): «${probe.title}»`);
+  else issues.push("نبود تگ عنوان (Title) استاندارد در صفحه اصلی");
+
+  if (!probe.metaDescription) {
+    issues.push("نبود توضیحات متا (Meta Description) برای افزایش نرخ کلیک در نتایج گوگل");
+    quickWins.push(`نوشتن Meta Description جذاب با ذکر خدمات ${businessName} در ${city}`);
+  }
+  if (!probe.h1Text) {
+    issues.push("نبود تیتر اصلی H1 شفاف در صفحه اول برای معرفی ارزش پیشنهادی");
+    quickWins.push("افزودن تیتر H1 واضح شامل حوزه فعالیت و شهر هدف در ابتدای صفحه");
+  }
+  if (!probe.hasCanonical) {
+    issues.push("تعریف نشدن تگ Canonical برای جلوگیری از محتوای تکراری در سئو");
+  }
+  if (probe.responseTimeMs && probe.responseTimeMs > 2000) {
+    issues.push(`زمان پاسخ‌دهی سرور (${probe.responseTimeMs}ms) نسبتاً کند است`);
+    quickWins.push("بهینه‌سازی سرعت سرور و فشرده‌سازی تصاویر صفحه اصلی");
+  }
+  if (quickWins.length === 0) {
+    quickWins.push("تقویت دکمه‌های دعوت به اقدام (CTA) و فرم دریافت لید در بالای صفحه اول");
+  }
+
+  return {
+    url: probe.url,
+    reachable: true,
+    summary: `وب‌سایت ${probe.url} در دسترس است (زمان پاسخ ${probe.responseTimeMs ?? 0} میلی‌ثانیه). با اصلاح موارد سئوی داخلی و مسیر تبدیل لید، می‌تواند ورودی هدفمند بیشتری جذب کند.`,
+    strengths:
+      strengths.length > 0 ? strengths : ["در دسترس بودن صفحه اصلی سایت"],
+    issues:
+      issues.length > 0
+        ? issues
+        : ["نیاز به بررسی دقیق‌تر سرعت موبایل و نرخ تبدیل بازدیدکننده به لید"],
+    quickWins,
+  };
+}
 
 function mapInputLabels(input: AssessmentInput) {
   const yearsMap: Record<AssessmentInput["yearsInBusiness"], string> = {
@@ -83,8 +249,10 @@ function mapInputLabels(input: AssessmentInput) {
       : "سایر",
   };
   const challengeMap: Record<string, string> = {
-    low_leads: "کمبود مشتری جدید و دیده نشدن در بازار",
-    poor_followup: "پیگیری نشدن مشتریان و از دست رفتن فروش",
+    low_leads: "کمبود لید جدید و دیده نشدن در بازار",
+    poor_followup: "پیگیری نشدن لیدها و از دست رفتن فروش",
+    branding: "ضعف در برندینگ، هویت بصری و تمایز از رقبا",
+    product: "چالش در معرفی، تنوع یا قیمت‌گذاری محصول / خدمات",
     repetitive_tasks: "درگیری زیاد با کارهای تکراری و کمبود وقت",
     team_coordination: "ناهماهنگی تیم و دشواری مدیریت کارها",
     receivables: "چالش نقدینگی و وصول مطالبات",
@@ -162,6 +330,19 @@ export async function POST(request: Request) {
   }
 
   const fallbackReport = generateAssessmentReport(input);
+  const websiteProbe = input.websiteUrl?.trim()
+    ? await inspectWebsite(input.websiteUrl)
+    : null;
+
+  if (websiteProbe) {
+    fallbackReport.websiteAnalysis = buildFallbackWebsiteAnalysis(
+      websiteProbe,
+      input.businessName.trim() || "کسب‌وکار شما",
+      input.city.trim() || "شهر شما"
+    );
+    fallbackReport.businessSummary.websiteUrl = websiteProbe.url;
+  }
+
   const apiKey = process.env.GEMINI_API_KEY?.trim();
   const model = process.env.GEMINI_MODEL?.trim() || "gemini-2.5-flash";
 
@@ -255,10 +436,19 @@ export async function POST(request: Request) {
       "detail": "یک جمله کوتاه و عملیاتی درباره چگونگی راحت‌تر کردن کار و کاهش هزینه/زمان برای همین شغل",
       "tag": "برچسب ۲ کلمه‌ای (مثلاً صرفه‌جویی زمان، پاسخ‌گویی ۲۴ ساعته، پیگیری خودکار)"
     }
-  ]
+  ],
+  "websiteAnalysis": {
+    "url": "آدرس وب‌سایت (فقط اگر کاربر آدرس سایت وارد کرده باشد، در غیر این صورت null)",
+    "reachable": true,
+    "summary": "جمع‌بندی ۲ جمله‌ای دقیق از وضعیت فنی، سئو و تبدیل لید این وب‌سایت",
+    "strengths": ["نقطه قوت ۱ سایت", "نقطه قوت ۲ سایت"],
+    "issues": ["مشکل فنی/سئو/UX شماره ۱", "مشکل شماره ۲"],
+    "quickWins": ["اقدام فوری ۱ برای جذب لید بیشتر از سایت", "اقدام فوری ۲"]
+  }
 }
 
 دقت کن:
+- اگر کاربر آدرس وب‌سایت وارد کرده بود، حتماً بر اساس داده‌های واقعی استخراج‌شده از سایت، بخش websiteAnalysis را دقیق و کاربردی پر کن؛ اگر آدرس سایت وارد نشده بود، مقدار websiteAnalysis را null بگذار.
 - automationIdeas دقیقاً ۴ تا ۵ آیتم کوتاه، کاربردی و ۱۰۰٪ مختص همین شغل، تعداد تیم و سود ماهانه باشد (ایده‌های واقعی خودکارسازی مثل چت‌بات/پاسخ خودکار دایرکت و واتساپ، نوبت‌دهی یا پیش‌فاکتور خودکار، جمع‌آوری خودکار نظر گوگل، یادآور هوشمند خرید مجدد و...).
 - keywordGap دقیقاً ۵ تا ۶ آیتم باشد؛ intent فقط «خرید فوری» یا «اطلاعاتی»، competition فقط «کم»، «متوسط» یا «زیاد».
 - opportunity یک برآورد محافظه‌کارانه و بازه‌ای از جستجوی ماهانه همین شغل در همین شهر و نرخ تماس ۲ تا ۸ درصد است؛ اعداد صحیح باشند.
@@ -287,6 +477,20 @@ export async function POST(request: Request) {
 - نحوه آشنایی مشتریان فعلی: ${labels.discovery}
 - آیا مشتریان سراغ سایت/سفارش آنلاین گرفته‌اند: ${labels.websiteReq}
 - مهم‌ترین هدف ۶ ماه آینده: ${labels.goal}
+- آدرس وب‌سایت فعلی: ${input.websiteUrl?.trim() || "وارد نشده"}
+${
+  websiteProbe
+    ? `- داده‌های فنی استخراج‌شده از وب‌سایت:
+  * آدرس نهایی: ${websiteProbe.url}
+  * وضعیت دسترسی: ${websiteProbe.reachable ? `قابل دسترس (HTTP ${websiteProbe.statusCode} در ${websiteProbe.responseTimeMs}ms)` : `عدم دسترسی (${websiteProbe.error || "خطا"})`}
+  * گواهی HTTPS: ${websiteProbe.https ? "فعال" : "غیرفعال"}
+  * عنوان صفحه (Title): ${websiteProbe.title || "یافت نشد"}
+  * توضیحات متا (Meta Description): ${websiteProbe.metaDescription || "یافت نشد"}
+  * تیتر اصلی H1: ${websiteProbe.h1Text || "یافت نشد"}
+  * سازگاری موبایل (Viewport): ${websiteProbe.hasViewport ? "دارد" : "ندارد"}
+  * تگ Canonical: ${websiteProbe.hasCanonical ? "دارد" : "ندارد"}`
+    : ""
+}
 - آیدی اینستاگرام: ${input.instagramHandle?.trim() || "وارد نشده"}
 - رقبای شناخته‌شده توسط کاربر: ${input.competitors?.trim() || "وارد نشده"}`;
 
@@ -400,6 +604,35 @@ export async function POST(request: Request) {
         Array.isArray(parsed.automationIdeas) && parsed.automationIdeas.length >= 3
           ? parsed.automationIdeas
           : fallbackReport.automationIdeas,
+      websiteAnalysis:
+        input.websiteUrl?.trim()
+          ? parsed.websiteAnalysis &&
+            parsed.websiteAnalysis.summary &&
+            Array.isArray(parsed.websiteAnalysis.issues)
+            ? {
+                url: websiteProbe?.url || parsed.websiteAnalysis.url || fallbackReport.websiteAnalysis?.url || input.websiteUrl.trim(),
+                reachable:
+                  typeof websiteProbe?.reachable === "boolean"
+                    ? websiteProbe.reachable
+                    : Boolean(parsed.websiteAnalysis.reachable),
+                summary: parsed.websiteAnalysis.summary,
+                strengths:
+                  Array.isArray(parsed.websiteAnalysis.strengths) &&
+                  parsed.websiteAnalysis.strengths.length > 0
+                    ? parsed.websiteAnalysis.strengths
+                    : fallbackReport.websiteAnalysis?.strengths || [],
+                issues:
+                  parsed.websiteAnalysis.issues.length > 0
+                    ? parsed.websiteAnalysis.issues
+                    : fallbackReport.websiteAnalysis?.issues || [],
+                quickWins:
+                  Array.isArray(parsed.websiteAnalysis.quickWins) &&
+                  parsed.websiteAnalysis.quickWins.length > 0
+                    ? parsed.websiteAnalysis.quickWins
+                    : fallbackReport.websiteAnalysis?.quickWins || [],
+              }
+            : fallbackReport.websiteAnalysis
+          : undefined,
     };
 
     return NextResponse.json({

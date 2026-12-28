@@ -39,6 +39,8 @@ export type PrimaryGoal =
 export type MainChallenge =
   | "low_leads"
   | "poor_followup"
+  | "branding"
+  | "product"
   | "repetitive_tasks"
   | "team_coordination"
   | "receivables"
@@ -89,6 +91,7 @@ export interface AssessmentInput {
   primaryGoals: PrimaryGoal[];
   goalOther?: string;
 
+  websiteUrl?: string;
   instagramHandle?: string;
   competitors?: string;
 }
@@ -140,10 +143,20 @@ export interface AutomationIdea {
   tag: string;
 }
 
+export interface WebsiteAnalysis {
+  url: string;
+  reachable: boolean;
+  summary: string;
+  strengths: string[];
+  issues: string[];
+  quickWins: string[];
+}
+
 export interface AssessmentReport {
   keywordGap: KeywordGapItem[];
   opportunity: OpportunityEstimate;
   automationIdeas: AutomationIdea[];
+  websiteAnalysis?: WebsiteAnalysis;
   isSampleDemo: boolean;
   archetypeTitle: string;
   businessSummary: {
@@ -154,6 +167,7 @@ export interface AssessmentReport {
     yearsLabel: string;
     teamLabel: string;
     monthlyProfit?: MonthlyProfitRange;
+    websiteUrl?: string;
     instagramHandle?: string;
     websiteLabel: string;
   };

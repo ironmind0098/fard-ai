@@ -9,6 +9,7 @@ import {
   CheckCircle2,
   Edit3,
   ExternalLink,
+  Globe,
   KeyRound,
   Lock,
   LockOpen,
@@ -160,6 +161,18 @@ export default function ReportDashboard({
                   <span className="inline-flex items-center gap-1 rounded-xl bg-[#F5F5F5] px-3 py-1.5">
                     {report.businessSummary.websiteLabel}
                   </span>
+                  {report.businessSummary.websiteUrl && (
+                    <a
+                      href={report.businessSummary.websiteUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      dir="ltr"
+                      className="inline-flex items-center gap-1 rounded-xl bg-[#E0F0FF] px-3 py-1.5 text-[#114DD4] hover:underline"
+                    >
+                      <Globe className="h-3.5 w-3.5" />
+                      {report.businessSummary.websiteUrl.replace(/^https?:\/\//i, "")}
+                    </a>
+                  )}
                   {report.businessSummary.instagramHandle && (
                     <span
                       dir="ltr"
@@ -219,6 +232,88 @@ export default function ReportDashboard({
             trafficLights={report.trafficLights}
             score={report.score}
           />
+
+          {/* Dedicated Website Audit Card (shown when user provided a website URL) */}
+          {report.websiteAnalysis && (
+            <div className="rounded-[24px] bg-white p-6 shadow-[0_8px_30px_rgba(0,0,0,0.05)] sm:p-8">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EBEBEB] pb-4">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#E0F0FF] text-[#114DD4]">
+                    <Globe className="h-6 w-6" />
+                  </div>
+                  <div>
+                    <h2 className="text-lg font-bold text-[#0E1629] sm:text-xl">
+                      تحلیل وب‌سایت فعلی شما
+                    </h2>
+                    <a
+                      href={report.websiteAnalysis.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      dir="ltr"
+                      className="mt-0.5 inline-flex items-center gap-1 text-xs font-bold text-[#114DD4] hover:underline"
+                    >
+                      <span>{report.websiteAnalysis.url}</span>
+                      <ExternalLink className="h-3 w-3" />
+                    </a>
+                  </div>
+                </div>
+
+                <span
+                  className={`rounded-full px-3 py-1 text-xs font-bold ${
+                    report.websiteAnalysis.reachable
+                      ? "bg-[#00A862]/10 text-[#008A52]"
+                      : "bg-[#E50062]/10 text-[#A00045]"
+                  }`}
+                >
+                  {report.websiteAnalysis.reachable
+                    ? "بررسی زنده انجام شد"
+                    : "نیازمند بررسی دسترسی سرور"}
+                </span>
+              </div>
+
+              <p className="mt-4 text-sm leading-7 text-[#525252]">
+                {report.websiteAnalysis.summary}
+              </p>
+
+              <div className="mt-5 grid gap-4 md:grid-cols-3">
+                <div className="rounded-2xl bg-[#00A862]/5 p-4">
+                  <h3 className="text-xs font-bold text-[#008A52]">نقاط قوت سایت</h3>
+                  <ul className="mt-2.5 space-y-2">
+                    {report.websiteAnalysis.strengths.map((item) => (
+                      <li key={item} className="flex items-start gap-2 text-xs leading-5 text-[#292929]">
+                        <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#00A862]" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="rounded-2xl bg-[#E50062]/5 p-4">
+                  <h3 className="text-xs font-bold text-[#A00045]">ایرادات و گلوگاه‌ها</h3>
+                  <ul className="mt-2.5 space-y-2">
+                    {report.websiteAnalysis.issues.map((item) => (
+                      <li key={item} className="flex items-start gap-2 text-xs leading-5 text-[#292929]">
+                        <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#E50062]" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="rounded-2xl bg-[#E0F0FF]/55 p-4">
+                  <h3 className="text-xs font-bold text-[#114DD4]">اقدامات سریع برای جذب لید</h3>
+                  <ul className="mt-2.5 space-y-2">
+                    {report.websiteAnalysis.quickWins.map((item) => (
+                      <li key={item} className="flex items-start gap-2 text-xs leading-5 text-[#292929]">
+                        <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#114DD4]" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          )}
 
           {/* Strengths vs Improvement Areas */}
           <div className="grid gap-6 md:grid-cols-2">
