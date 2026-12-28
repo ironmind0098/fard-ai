@@ -52,7 +52,7 @@ export default function AdminLeadsPage() {
   const [loading, setLoading] = useState(false);
 
   const [leads, setLeads] = useState<StoredLead[]>([]);
-  const [storageMode, setStorageMode] = useState<"redis" | "file">("file");
+  const [storageMode, setStorageMode] = useState<"supabase" | "file">("file");
   const [selectedLeadId, setSelectedLeadId] = useState<string | null>(null);
   const [noteDraft, setNoteDraft] = useState("");
   const [savingNote, setSavingNote] = useState(false);
@@ -78,7 +78,7 @@ export default function AdminLeadsPage() {
 
       const data = (await res.json()) as {
         leads?: StoredLead[];
-        storageMode?: "redis" | "file";
+        storageMode?: "supabase" | "file";
       };
 
       const merged = mergeLeads(data.leads || [], readLocalLeads());
@@ -333,9 +333,9 @@ export default function AdminLeadsPage() {
             <span>
               حالت ذخیره‌سازی فعلی:{" "}
               <strong className="text-[#0E1629]">
-                {storageMode === "redis"
-                  ? "دیتابیس ابری دائمی (Redis / Vercel KV)"
-                  : "فایل سرور + حافظه مرورگر (برای ذخیره دائمی روی Vercel، متغیرهای Upstash Redis را تنظیم کنید)"}
+                {storageMode === "supabase"
+                  ? "دیتابیس ابری دائمی (Supabase PostgreSQL)"
+                  : "فایل سرور + حافظه مرورگر (برای ذخیره دائمی روی Vercel، متغیرهای SUPABASE_URL و SUPABASE_SERVICE_ROLE_KEY را تنظیم کنید)"}
               </strong>
             </span>
           </div>

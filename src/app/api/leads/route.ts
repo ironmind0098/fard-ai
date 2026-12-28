@@ -3,8 +3,35 @@ import { promises as fs } from "fs";
 import path from "path";
 import os from "os";
 import { LeadStatus, StoredLead } from "@/types/lead";
+import { MonthlyProfitRange } from "@/types/assessment";
 
-const REDIS_KEY = "fardscan:leads:v1";
+type StorageMode = "supabase" | "file";
+
+interface SupabaseLeadRow {
+  id: string;
+  created_at: string;
+  status: LeadStatus;
+  notes: string | null;
+  full_name: string;
+  mobile: string;
+  social_or_whatsapp: string | null;
+  business_name: string;
+  industry: string;
+  city: string;
+  years_label: string | null;
+  team_label: string | null;
+  monthly_profit: MonthlyProfitRange | null;
+  website_label: string | null;
+  website_url: string | null;
+  instagram_handle: string | null;
+  score: number | null;
+  score_badge: string | null;
+  archetype_title: string | null;
+  analysis_source: "gemini" | "local_fallback" | null;
+  phase1_headline: string | null;
+  top_challenges: string[] | null;
+  top_goals: string[] | null;
+}
 
 function getAdminPassword(): string {
   return process.env.ADMIN_PASSWORD?.trim() || "fard2026";
@@ -15,44 +42,76 @@ function isAuthorized(request: Request): boolean {
   return Boolean(provided && provided === getAdminPassword());
 }
 
-function getRedisConfig(): { url: string; token: string } | null {
+function getSupabaseConfig(): { url: string; key: string } | null {
   const url =
-    process.env.UPSTASH_REDIS_REST_URL?.trim() ||
-    process.env.KV_REST_API_URL?.trim();
-  const token =
-    process.env.UPSTASH_REDIS_REST_TOKEN?.trim() ||
-    process.env.KV_REST_API_TOKEN?.trim();
-  if (url && token) return { url: url.replace(/\/$/, ""), token };
+    process.env.SUPABASE_URL?.trim() ||
+    process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
+  const key =
+    process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() ||
+    process.env.SUPABASE_SECRET_KEY?.trim();
+  if (url && key) {
+    return { url: url.replace(/\/$/, ""), key };
+  }
   return null;
 }
 
-async function readLeadsFromStore(): Promise<{
-  leads: StoredLead[];
-  storageMode: "redis" | "file";
-}> {
-  const redis = getRedisConfig();
-  if (redis) {
-    try {
-      const res = await fetch(`${redis.url}/get/${encodeURIComponent(REDIS_KEY)}`, {
-        headers: { Authorization: `Bearer ${redis.token}` },
-        cache: "no-store",
-      });
-      if (res.ok) {
-        const data = (await res.json()) as { result?: string | null };
-        if (data.result) {
-          const parsed = JSON.parse(data.result);
-          if (Array.isArray(parsed)) {
-            return { leads: parsed as StoredLead[], storageMode: "redis" };
-          }
-        }
-        return { leads: [], storageMode: "redis" };
-      }
-    } catch (err) {
-      console.error("Redis read failed, falling back to file:", err);
-    }
-  }
+function rowToLead(row: SupabaseLeadRow): StoredLead {
+  return {
+    id: row.id,
+    createdAt: row.created_at,
+    status: row.status || "new",
+    notes: row.notes || "",
+    fullName: row.full_name,
+    mobile: row.mobile,
+    socialOrWhatsapp: row.social_or_whatsapp || undefined,
+    businessName: row.business_name,
+    industry: row.industry,
+    city: row.city,
+    yearsLabel: row.years_label || "",
+    teamLabel: row.team_label || "",
+    monthlyProfit: row.monthly_profit || undefined,
+    websiteLabel: row.website_label || "",
+    websiteUrl: row.website_url || undefined,
+    instagramHandle: row.instagram_handle || undefined,
+    score: typeof row.score === "number" ? row.score : 0,
+    scoreBadge: row.score_badge || "",
+    archetypeTitle: row.archetype_title || "",
+    analysisSource: row.analysis_source === "gemini" ? "gemini" : "local_fallback",
+    phase1Headline: row.phase1_headline || "",
+    topChallenges: Array.isArray(row.top_challenges) ? row.top_challenges : [],
+    topGoals: Array.isArray(row.top_goals) ? row.top_goals : [],
+  };
+}
 
-  // Try workspace data/leads.json first, then OS temp dir
+function leadToRow(lead: StoredLead): SupabaseLeadRow {
+  return {
+    id: lead.id,
+    created_at: lead.createdAt,
+    status: lead.status,
+    notes: lead.notes || "",
+    full_name: lead.fullName,
+    mobile: lead.mobile,
+    social_or_whatsapp: lead.socialOrWhatsapp || null,
+    business_name: lead.businessName,
+    industry: lead.industry,
+    city: lead.city,
+    years_label: lead.yearsLabel || null,
+    team_label: lead.teamLabel || null,
+    monthly_profit: lead.monthlyProfit || null,
+    website_label: lead.websiteLabel || null,
+    website_url: lead.websiteUrl || null,
+    instagram_handle: lead.instagramHandle || null,
+    score: lead.score,
+    score_badge: lead.scoreBadge || null,
+    archetype_title: lead.archetypeTitle || null,
+    analysis_source: lead.analysisSource,
+    phase1_headline: lead.phase1Headline || null,
+    top_challenges: lead.topChallenges || [],
+    top_goals: lead.topGoals || [],
+  };
+}
+
+async function readLeadsFromFile(): Promise<StoredLead[]> {
   const candidates = [
     path.join(process.cwd(), "data", "leads.json"),
     path.join(os.tmpdir(), "fardscan-leads.json"),
@@ -63,44 +122,24 @@ async function readLeadsFromStore(): Promise<{
       const raw = await fs.readFile(/*turbopackIgnore: true*/ filePath, "utf8");
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed)) {
-        return { leads: parsed as StoredLead[], storageMode: "file" };
+        return parsed as StoredLead[];
       }
     } catch {
       // try next
     }
   }
-
-  return { leads: [], storageMode: "file" };
+  return [];
 }
 
-async function writeLeadsToStore(leads: StoredLead[]): Promise<"redis" | "file"> {
-  const redis = getRedisConfig();
-  if (redis) {
-    try {
-      const res = await fetch(`${redis.url}/set/${encodeURIComponent(REDIS_KEY)}`, {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${redis.token}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(leads),
-      });
-      if (res.ok) return "redis";
-    } catch (err) {
-      console.error("Redis write failed, falling back to file:", err);
-    }
-  }
-
+async function writeLeadsToFile(leads: StoredLead[]): Promise<void> {
   const serialized = JSON.stringify(leads, null, 2);
   const localPath = path.join(process.cwd(), "data", "leads.json");
   try {
     await fs.mkdir(path.dirname(localPath), { recursive: true });
     await fs.writeFile(localPath, serialized, "utf8");
-    return "file";
   } catch {
     const tmpPath = path.join(os.tmpdir(), "fardscan-leads.json");
     await fs.writeFile(tmpPath, serialized, "utf8");
-    return "file";
   }
 }
 
@@ -109,8 +148,34 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const { leads, storageMode } = await readLeadsFromStore();
-  return NextResponse.json({ leads, storageMode });
+  const supabase = getSupabaseConfig();
+  if (supabase) {
+    try {
+      const res = await fetch(
+        `${supabase.url}/rest/v1/leads?select=*&order=created_at.desc`,
+        {
+          headers: {
+            apikey: supabase.key,
+            Authorization: `Bearer ${supabase.key}`,
+          },
+          cache: "no-store",
+        }
+      );
+      if (res.ok) {
+        const rows = (await res.json()) as SupabaseLeadRow[];
+        return NextResponse.json({
+          leads: rows.map(rowToLead),
+          storageMode: "supabase" as StorageMode,
+        });
+      }
+      console.error("Supabase GET error:", res.status, await res.text());
+    } catch (err) {
+      console.error("Supabase GET failed, falling back to file:", err);
+    }
+  }
+
+  const leads = await readLeadsFromFile();
+  return NextResponse.json({ leads, storageMode: "file" as StorageMode });
 }
 
 export async function POST(request: Request) {
@@ -154,11 +219,39 @@ export async function POST(request: Request) {
     topGoals: Array.isArray(body.topGoals) ? body.topGoals : [],
   };
 
-  const { leads } = await readLeadsFromStore();
-  const updated = [newLead, ...leads.filter((item) => item.id !== newLead.id)];
-  const storageMode = await writeLeadsToStore(updated);
+  const supabase = getSupabaseConfig();
+  if (supabase) {
+    try {
+      const res = await fetch(`${supabase.url}/rest/v1/leads`, {
+        method: "POST",
+        headers: {
+          apikey: supabase.key,
+          Authorization: `Bearer ${supabase.key}`,
+          "Content-Type": "application/json",
+          Prefer: "resolution=merge-duplicates",
+        },
+        body: JSON.stringify(leadToRow(newLead)),
+      });
+      if (res.ok) {
+        return NextResponse.json(
+          { lead: newLead, storageMode: "supabase" as StorageMode },
+          { status: 201 }
+        );
+      }
+      console.error("Supabase POST error:", res.status, await res.text());
+    } catch (err) {
+      console.error("Supabase POST failed, falling back to file:", err);
+    }
+  }
 
-  return NextResponse.json({ lead: newLead, storageMode }, { status: 201 });
+  const leads = await readLeadsFromFile();
+  const updated = [newLead, ...leads.filter((item) => item.id !== newLead.id)];
+  await writeLeadsToFile(updated);
+
+  return NextResponse.json(
+    { lead: newLead, storageMode: "file" as StorageMode },
+    { status: 201 }
+  );
 }
 
 export async function PATCH(request: Request) {
@@ -181,7 +274,41 @@ export async function PATCH(request: Request) {
     return NextResponse.json({ error: "Lead id is required" }, { status: 400 });
   }
 
-  const { leads } = await readLeadsFromStore();
+  const supabase = getSupabaseConfig();
+  if (supabase) {
+    try {
+      const patchPayload: Record<string, unknown> = {};
+      if (body.status) patchPayload.status = body.status;
+      if (typeof body.notes === "string") patchPayload.notes = body.notes;
+
+      const res = await fetch(
+        `${supabase.url}/rest/v1/leads?id=eq.${encodeURIComponent(body.id)}`,
+        {
+          method: "PATCH",
+          headers: {
+            apikey: supabase.key,
+            Authorization: `Bearer ${supabase.key}`,
+            "Content-Type": "application/json",
+            Prefer: "return=representation",
+          },
+          body: JSON.stringify(patchPayload),
+        }
+      );
+
+      if (res.ok) {
+        const rows = (await res.json()) as SupabaseLeadRow[];
+        if (rows.length === 0) {
+          return NextResponse.json({ error: "Lead not found" }, { status: 404 });
+        }
+        return NextResponse.json({ lead: rowToLead(rows[0]) });
+      }
+      console.error("Supabase PATCH error:", res.status, await res.text());
+    } catch (err) {
+      console.error("Supabase PATCH failed, falling back to file:", err);
+    }
+  }
+
+  const leads = await readLeadsFromFile();
   let found: StoredLead | null = null;
   const updated = leads.map((item) => {
     if (item.id !== body.id) return item;
@@ -197,7 +324,7 @@ export async function PATCH(request: Request) {
     return NextResponse.json({ error: "Lead not found" }, { status: 404 });
   }
 
-  await writeLeadsToStore(updated);
+  await writeLeadsToFile(updated);
   return NextResponse.json({ lead: found });
 }
 
@@ -212,9 +339,31 @@ export async function DELETE(request: Request) {
     return NextResponse.json({ error: "Lead id is required" }, { status: 400 });
   }
 
-  const { leads } = await readLeadsFromStore();
+  const supabase = getSupabaseConfig();
+  if (supabase) {
+    try {
+      const res = await fetch(
+        `${supabase.url}/rest/v1/leads?id=eq.${encodeURIComponent(id)}`,
+        {
+          method: "DELETE",
+          headers: {
+            apikey: supabase.key,
+            Authorization: `Bearer ${supabase.key}`,
+          },
+        }
+      );
+      if (res.ok) {
+        return NextResponse.json({ ok: true, id });
+      }
+      console.error("Supabase DELETE error:", res.status, await res.text());
+    } catch (err) {
+      console.error("Supabase DELETE failed, falling back to file:", err);
+    }
+  }
+
+  const leads = await readLeadsFromFile();
   const updated = leads.filter((item) => item.id !== id);
-  await writeLeadsToStore(updated);
+  await writeLeadsToFile(updated);
 
   return NextResponse.json({ ok: true, id });
 }
